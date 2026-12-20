@@ -7,11 +7,6 @@ import {
   ArrowLeft,
   Send,
   Languages,
-  Volume2,
-  Sparkles,
-  Bot,
-  User,
-  RotateCcw,
   ShoppingBasket,
   HeartPulse,
   Coffee,
@@ -19,7 +14,6 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
-import AudioWaveform from '@/components/AudioWaveform';
 import SpeechPlayer from '@/components/SpeechPlayer';
 import CorrectionCard from '@/components/CorrectionCard';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
@@ -47,14 +41,13 @@ interface ChatMessage {
 export default function ScenarioChatRoom() {
   const params = useParams();
   const { id } = params;
-  const { highContrast, soundSpeed } = useAccessibility();
+  const { highContrast } = useAccessibility();
 
   const [scenario, setScenario] = useState<any | null>(null);
   const [sessionId, setSessionId] = useState<string>('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Active interaction states
   const [isRecording, setIsRecording] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -62,7 +55,6 @@ export default function ScenarioChatRoom() {
 
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll chat
   const scrollToBottom = () => {
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -145,8 +137,8 @@ export default function ScenarioChatRoom() {
   if (loading) {
     return (
       <div className="py-24 text-center">
-        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-lg font-bold text-emerald-950 dark:text-emerald-100">
+        <div className="w-12 h-12 border-4 border-tealbrand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-lg font-black">
           बातचीत का कमरा तैयार हो रहा है... (Setting up conversation room...)
         </p>
       </div>
@@ -156,8 +148,8 @@ export default function ScenarioChatRoom() {
   if (!scenario) {
     return (
       <div className="py-16 text-center space-y-4">
-        <h2 className="text-2xl font-bold">Scenario Not Found</h2>
-        <Link href="/scenarios" className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold inline-flex items-center gap-2">
+        <h2 className="text-2xl font-black">Scenario Not Found</h2>
+        <Link href="/scenarios" className="px-6 py-3 rounded-full bg-cobalt-500 text-white font-black inline-flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" /> Back to Scenarios
         </Link>
       </div>
@@ -168,25 +160,25 @@ export default function ScenarioChatRoom() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 py-1">
-      {/* Top Header with WhatsApp Style Bar */}
+      {/* Top Studio Header Bar */}
       <div
-        className={`p-4 rounded-3xl border-2 flex items-center justify-between gap-4 ${
+        className={`p-4 sm:p-5 rounded-[28px] border-2 flex items-center justify-between gap-4 ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-emerald-100'
-            : 'bg-emerald-800 text-white shadow-md'
+            : 'bg-tealbrand-500 text-white border-ink-900/15 shadow-tactile'
         }`}
       >
         <div className="flex items-center gap-3">
           <Link
             href="/scenarios"
             aria-label="Back to all scenarios"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
+            className="p-2.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
 
-          <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center font-bold">
-            <IconComp className="w-6 h-6 text-white" />
+          <div className="w-11 h-11 rounded-2xl bg-sunshine-400 text-ink-900 flex items-center justify-center font-bold">
+            <IconComp className="w-6 h-6" />
           </div>
 
           <div>
@@ -194,36 +186,32 @@ export default function ScenarioChatRoom() {
               <h1 className="text-lg sm:text-xl font-black leading-tight">
                 {scenario.characterName}
               </h1>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-sunshine-300 animate-pulse" />
             </div>
-            <p className="text-xs text-emerald-200 font-semibold">
+            <p className="text-xs text-white/90 font-bold">
               {scenario.titleHindi} &bull; {scenario.title}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <SpeechPlayer
-            text={scenario.starterAudioText}
-            label="आरंभ सुनें"
-            className="!px-3 !py-1.5 !text-xs !bg-white/20 !text-white hover:!bg-white/30"
-          />
-        </div>
+        <SpeechPlayer
+          text={scenario.starterAudioText}
+          label="आरंभ सुनें"
+          className="!px-4 !py-1.5 !text-xs !bg-white !text-ink-900 hover:!bg-sunshine-200 !min-h-[40px]"
+        />
       </div>
 
-      {/* Main WhatsApp-Inspired Conversation Box */}
+      {/* Main Conversation Box */}
       <div
-        className={`rounded-3xl border-2 overflow-hidden flex flex-col justify-between min-h-[500px] max-h-[640px] ${
+        className={`rounded-[32px] border-2 overflow-hidden flex flex-col justify-between min-h-[500px] max-h-[660px] ${
           highContrast
             ? 'bg-slate-950 border-emerald-400 text-slate-100'
-            : 'bg-[#ECE5DD]/70 dark:bg-slate-900 border-slate-300 shadow-inner'
+            : 'bg-cream-50 border-ink-900/15 shadow-card'
         }`}
       >
-        {/* Chat Stream */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-          {/* Helpful Friendly Indian Welcome Banner */}
           <div className="text-center my-2">
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-700">
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-black bg-sunshine-200 text-ink-900 border border-sunshine-400">
               🇮🇳 बिना किसी झिझक के अंग्रेजी या हिंग्लिश में बोलें (Feel free to speak English or Hinglish)
             </span>
           </div>
@@ -237,44 +225,38 @@ export default function ScenarioChatRoom() {
                 key={m.id}
                 className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1.5`}
               >
-                {/* Bubble Container */}
                 <div
-                  className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-4 sm:p-5 shadow-sm text-base leading-relaxed ${
+                  className={`max-w-[88%] sm:max-w-[80%] rounded-[24px] p-4 sm:p-5 shadow-sm text-base leading-relaxed border-2 ${
                     isUser
                       ? highContrast
                         ? 'bg-emerald-400 text-black font-semibold rounded-tr-none'
-                        : 'bg-[#DCF8C6] dark:bg-emerald-900/60 text-slate-900 dark:text-emerald-100 rounded-tr-none border border-emerald-200/80'
+                        : 'bg-sunshine-100 text-ink-900 rounded-tr-none border-sunshine-400'
                       : highContrast
-                      ? 'bg-slate-800 border-2 border-slate-700 text-emerald-100 rounded-tl-none'
-                      : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-tl-none border border-slate-200'
+                      ? 'bg-slate-800 border-slate-700 text-emerald-100 rounded-tl-none'
+                      : 'bg-white text-ink-900 rounded-tl-none border-lavender-300'
                   }`}
                 >
-                  {/* Sender label */}
-                  <div className="flex items-center justify-between text-xs font-bold opacity-60 mb-1">
+                  <div className="flex items-center justify-between text-xs font-black opacity-65 mb-1">
                     <span>{isUser ? 'आप (You)' : scenario.characterName}</span>
                   </div>
 
-                  {/* Message Text */}
-                  <p className="text-base sm:text-lg font-medium whitespace-pre-wrap">
-                    {m.text}
-                  </p>
+                  <p className="text-base sm:text-lg font-bold whitespace-pre-wrap">{m.text}</p>
 
-                  {/* AI Bubble Controls: Audio listen & Tap to Translate to Hindi */}
                   {!isUser && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <div className="mt-3 pt-2.5 border-t-2 border-cream-200 flex flex-wrap items-center justify-between gap-2">
                       <SpeechPlayer
                         text={m.text}
                         label="आवाज़ सुनें (Listen)"
-                        className="!px-3 !py-1 !text-xs"
+                        className="!px-3.5 !py-1 !text-xs !min-h-[38px]"
                       />
 
                       {m.hindiTranslation && (
                         <button
                           type="button"
                           onClick={() => toggleHindiTranslation(m.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+                          className="!min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-lavender-100 text-cobalt-700 border border-lavender-300 hover:bg-lavender-200 transition-colors"
                         >
-                          <Languages className="w-3.5 h-3.5 text-emerald-600" />
+                          <Languages className="w-3.5 h-3.5" />
                           <span>
                             {isHindiRevealed ? 'हिंदी छिपाएं (Hide)' : 'हिंदी में अनुवाद (Hindi)'}
                           </span>
@@ -283,15 +265,13 @@ export default function ScenarioChatRoom() {
                     </div>
                   )}
 
-                  {/* Inline Hindi Translation Drawer */}
                   {!isUser && isHindiRevealed && m.hindiTranslation && (
-                    <div className="mt-2.5 p-3 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 text-sm font-semibold text-emerald-950 dark:text-emerald-200 animate-fadeIn">
+                    <div className="mt-2.5 p-3 rounded-2xl bg-lavender-50 border border-lavender-200 text-sm font-bold text-ink-900 animate-fadeIn">
                       <p className="leading-relaxed">{m.hindiTranslation}</p>
                     </div>
                   )}
                 </div>
 
-                {/* Non-Interruptive Correction Card for User Speech */}
                 {isUser && (m.correctedSentence || m.explanationHindi) && (
                   <div className="max-w-[88%] sm:max-w-[80%]">
                     <CorrectionCard
@@ -308,8 +288,8 @@ export default function ScenarioChatRoom() {
           })}
 
           {isSending && (
-            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300 pl-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping" />
+            <div className="flex items-center gap-2 text-sm font-black text-tealbrand-700 pl-4">
+              <span className="w-2.5 h-2.5 rounded-full bg-tealbrand-500 animate-ping" />
               <span>आरती दीदी सुन रही हैं और जवाब तैयार कर रही हैं...</span>
             </div>
           )}
@@ -317,10 +297,10 @@ export default function ScenarioChatRoom() {
           <div ref={chatBottomRef} />
         </div>
 
-        {/* Helpful Scenario Response Suggestions / Quick Chips */}
+        {/* Helpful Scenario Response Suggestions */}
         {scenario && (
-          <div className="px-4 py-2 bg-emerald-50/80 dark:bg-slate-800/80 border-t border-emerald-100 dark:border-slate-700 flex items-center gap-2 overflow-x-auto text-xs no-scrollbar">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300 flex-shrink-0">
+          <div className="px-4 py-2.5 bg-lavender-50 border-t-2 border-lavender-200 flex items-center gap-2 overflow-x-auto text-xs no-scrollbar">
+            <span className="font-black text-cobalt-700 flex-shrink-0">
               💡 सुझाव (Tap or Speak):
             </span>
             {(scenario.slug === 'sabzi-mandi'
@@ -348,7 +328,7 @@ export default function ScenarioChatRoom() {
                   setInputText(sugg);
                   handleSendMessage(sugg);
                 }}
-                className="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-emerald-300 dark:border-slate-600 font-semibold text-emerald-900 dark:text-emerald-200 whitespace-nowrap shadow-sm hover:bg-emerald-100 active:scale-95 transition-all"
+                className="!min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border-2 border-lavender-300 font-bold text-ink-900 whitespace-nowrap shadow-sm hover:bg-sunshine-100 active:scale-95 transition-all"
               >
                 &ldquo;{sugg}&rdquo;
               </button>
@@ -356,15 +336,12 @@ export default function ScenarioChatRoom() {
           </div>
         )}
 
-        {/* WhatsApp Voice Button & Quick Text Input Bar */}
+        {/* Voice Button & Text Input Bar */}
         <div
           className={`p-4 border-t-2 space-y-3 ${
-            highContrast
-              ? 'bg-slate-900 border-emerald-400'
-              : 'bg-white dark:bg-slate-900 border-slate-200'
+            highContrast ? 'bg-slate-900 border-emerald-400' : 'bg-white border-ink-900/10'
           }`}
         >
-          {/* Big Central WhatsApp Mic Button with Web Speech Recognition */}
           <WhatsAppVoiceButton
             isRecording={isRecording}
             onToggleRecording={(rec) => setIsRecording(rec)}
@@ -379,7 +356,6 @@ export default function ScenarioChatRoom() {
             label="बोलने के लिए माइक दबाएं (Tap Mic to Speak)"
           />
 
-          {/* Text Input Row for Convenience */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -392,20 +368,20 @@ export default function ScenarioChatRoom() {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="या यहाँ लिखकर भेजें (Or type your reply in English/Hinglish)..."
-              className={`flex-1 px-4 py-3 rounded-2xl border-2 font-medium text-base min-h-[48px] focus:outline-none focus:ring-4 ${
+              className={`flex-1 px-5 py-3 rounded-full border-2 font-bold text-base min-h-[50px] focus:outline-none focus:ring-4 ${
                 highContrast
                   ? 'bg-slate-800 border-emerald-400 text-white focus:ring-emerald-200'
-                  : 'bg-slate-50 border-slate-300 text-slate-900 focus:ring-emerald-200 focus:border-emerald-600'
+                  : 'bg-cream-50 border-ink-900/15 text-ink-900 focus:ring-cobalt-200 focus:border-cobalt-500'
               }`}
             />
 
             <button
               type="submit"
               disabled={!inputText.trim() || isSending}
-              className={`px-5 py-3 rounded-2xl font-bold min-h-[48px] flex items-center justify-center transition-all ${
+              className={`px-6 py-3 rounded-full font-black min-h-[50px] flex items-center justify-center transition-all ${
                 !inputText.trim() || isSending
-                  ? 'opacity-40 cursor-not-allowed bg-slate-300'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md'
+                  ? 'opacity-40 cursor-not-allowed bg-cream-300'
+                  : 'bg-cobalt-500 hover:bg-cobalt-600 text-white shadow-tactile'
               }`}
             >
               <Send className="w-5 h-5" />

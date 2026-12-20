@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { UserPlus, AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight } from 'lucide-react';
+import { CelebrationCrownBadge } from '@/components/PlayfulIllustrations';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 
 export default function RegisterPage() {
@@ -49,44 +50,37 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto my-8 space-y-6">
+    <div className="max-w-md mx-auto my-6 space-y-6">
       <div
-        className={`p-8 rounded-3xl border-2 transition-all ${
-          highContrast ? 'bg-slate-900 border-amber-400' : 'bg-white border-slate-200 shadow-md'
+        className={`p-7 sm:p-8 rounded-[36px] border-2 transition-all ${
+          highContrast
+            ? 'bg-slate-900 border-amber-400 text-white'
+            : 'bg-blush-100 border-ink-900 text-ink-900 shadow-tactile-lg'
         }`}
       >
-        <div className="text-center mb-8">
-          <div
-            className={`w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4 ${
-              highContrast
-                ? 'bg-amber-400 text-black border-2 border-white'
-                : 'bg-primary-50 text-primary-600'
-            }`}
-          >
-            <UserPlus className="w-7 h-7" />
+        <div className="text-center mb-6">
+          <div className="flex justify-center mb-2">
+            <CelebrationCrownBadge className="w-24 h-24 animate-float-slow" />
           </div>
-          <h1 className="text-3xl font-black tracking-tight">Create Account</h1>
-          <p className="text-sm text-slate-500 mt-2">
-            Join LinguaFlow Pro for free and start building daily confidence
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Create Account</h1>
+          <p className="text-sm font-bold opacity-80 mt-1">
+            नया खाता बनाएँ &bull; Join BoloEnglish AI for free
           </p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="p-4 rounded-xl mb-6 bg-rose-50 border border-rose-300 text-rose-900 flex items-start gap-3"
+            className="p-4 rounded-2xl mb-5 bg-white border-2 border-coral-500 text-coral-600 flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold">{error}</p>
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <p className="text-sm font-black">{error}</p>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-bold uppercase tracking-wider mb-2 opacity-80"
-            >
+            <label htmlFor="name" className="block text-xs font-black uppercase tracking-wider mb-1.5 opacity-80">
               Your Full Name
             </label>
             <input
@@ -95,20 +89,13 @@ export default function RegisterPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Arthur Pendelton"
-              className={`w-full px-4 py-3.5 rounded-xl border-2 font-medium min-h-[50px] transition-all focus:outline-none focus:ring-4 ${
-                highContrast
-                  ? 'bg-slate-800 border-amber-400 text-white focus:ring-amber-200'
-                  : 'bg-slate-50 border-slate-300 text-slate-900 focus:ring-primary-200 focus:border-primary-600'
-              }`}
+              placeholder="e.g. Shanti Devi"
+              className="w-full px-5 py-3.5 rounded-full border-2 border-ink-900 bg-white text-ink-900 font-bold min-h-[52px] focus:outline-none focus:ring-4 focus:ring-cobalt-300"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-bold uppercase tracking-wider mb-2 opacity-80"
-            >
+            <label htmlFor="email" className="block text-xs font-black uppercase tracking-wider mb-1.5 opacity-80">
               Email Address
             </label>
             <input
@@ -118,19 +105,12 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className={`w-full px-4 py-3.5 rounded-xl border-2 font-medium min-h-[50px] transition-all focus:outline-none focus:ring-4 ${
-                highContrast
-                  ? 'bg-slate-800 border-amber-400 text-white focus:ring-amber-200'
-                  : 'bg-slate-50 border-slate-300 text-slate-900 focus:ring-primary-200 focus:border-primary-600'
-              }`}
+              className="w-full px-5 py-3.5 rounded-full border-2 border-ink-900 bg-white text-ink-900 font-bold min-h-[52px] focus:outline-none focus:ring-4 focus:ring-cobalt-300"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-bold uppercase tracking-wider mb-2 opacity-80"
-            >
+            <label htmlFor="password" className="block text-xs font-black uppercase tracking-wider mb-1.5 opacity-80">
               Password (Min 8 characters)
             </label>
             <input
@@ -141,33 +121,27 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className={`w-full px-4 py-3.5 rounded-xl border-2 font-medium min-h-[50px] transition-all focus:outline-none focus:ring-4 ${
-                highContrast
-                  ? 'bg-slate-800 border-amber-400 text-white focus:ring-amber-200'
-                  : 'bg-slate-50 border-slate-300 text-slate-900 focus:ring-primary-200 focus:border-primary-600'
-              }`}
+              className="w-full px-5 py-3.5 rounded-full border-2 border-ink-900 bg-white text-ink-900 font-bold min-h-[52px] focus:outline-none focus:ring-4 focus:ring-cobalt-300"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-4 rounded-xl font-bold text-lg min-h-[52px] flex items-center justify-center gap-2 transition-all focus:outline-none focus:ring-4 ${
+            className={`w-full py-4 rounded-full font-black text-lg min-h-[56px] flex items-center justify-center gap-2 transition-all border-2 border-ink-900 shadow-tactile ${
               loading
-                ? 'opacity-60 cursor-not-allowed bg-slate-300'
-                : highContrast
-                ? 'bg-amber-400 text-black hover:bg-amber-300 border-2 border-white'
-                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-md'
+                ? 'opacity-60 cursor-not-allowed bg-cream-200'
+                : 'bg-sunshine-400 text-ink-900 hover:bg-sunshine-300'
             }`}
           >
-            {loading ? 'Creating Account...' : 'Get Started'}
+            {loading ? 'Creating Account...' : 'GET STARTED'}
             <ArrowRight className="w-5 h-5" />
           </button>
         </form>
 
-        <p className="text-center text-sm mt-6 text-slate-500">
+        <p className="text-center text-sm mt-6 font-bold">
           Already registered?{' '}
-          <Link href="/login" className="font-bold text-primary-600 dark:text-primary-400 hover:underline">
+          <Link href="/login" className="font-black text-cobalt-700 underline">
             Sign In here
           </Link>
         </p>

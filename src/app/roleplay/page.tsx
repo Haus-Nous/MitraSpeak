@@ -2,10 +2,8 @@
 
 import React, { useState } from 'react';
 import {
-  Mic,
   Send,
   Sparkles,
-  Volume2,
   RotateCcw,
   User,
   Bot,
@@ -150,21 +148,19 @@ export default function RoleplaySimulatorPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 py-2">
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200">
-          <Sparkles className="w-4 h-4 text-indigo-500" />
-          <span>Interactive Speech & Voice Simulator</span>
+      <div className="p-6 sm:p-8 rounded-[32px] bg-cobalt-500 text-white border-2 border-ink-900/15 shadow-tactile-lg space-y-2">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sunshine-400 text-ink-900">
+          <Sparkles className="w-4 h-4" />
+          <span>Interactive Speech &amp; Voice Simulator</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
           Conversational English Roleplay Simulator
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 font-medium max-w-2xl">
-          Practice speaking naturally in everyday scenarios. The Web Audio visualizer tracks vocal rhythm, and AI coaching provides supportive guidance on grammar, politeness, and enunciation.
+        <p className="text-base sm:text-lg text-white/90 font-semibold max-w-2xl">
+          Practice speaking naturally in everyday scenarios. The Web Audio visualizer tracks vocal rhythm, and AI coaching provides supportive guidance.
         </p>
       </div>
 
-      {/* Scenario Selector Pills */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {SCENARIOS.map((sc) => {
           const Icon = sc.icon;
@@ -174,61 +170,56 @@ export default function RoleplaySimulatorPage() {
               key={sc.id}
               type="button"
               onClick={() => handleSelectScenario(sc)}
-              className={`p-4 rounded-2xl border-2 text-left transition-all min-h-[72px] flex items-center gap-3.5 ${
+              className={`p-4 rounded-[24px] border-2 text-left transition-all min-h-[72px] flex items-center gap-3.5 ${
                 isSelected
                   ? highContrast
                     ? 'bg-amber-400 text-black border-white shadow-lg'
-                    : 'bg-primary-600 text-white border-primary-700 shadow-md'
-                  : highContrast
-                  ? 'bg-slate-900 border-slate-700 text-amber-100 hover:bg-slate-800'
-                  : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50 shadow-sm'
+                    : 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
+                  : 'bg-white border-ink-900/15 text-ink-900 hover:bg-sunshine-50 shadow-sm'
               }`}
             >
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  isSelected ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'
+                  isSelected ? 'bg-ink-900 text-sunshine-400' : 'bg-lavender-100 text-cobalt-600'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-primary-600'}`} />
+                <Icon className="w-5 h-5" />
               </div>
               <div className="overflow-hidden">
-                <div className="font-bold text-sm leading-tight truncate">{sc.title}</div>
-                <div className="text-xs opacity-75 truncate">{sc.character}</div>
+                <div className="font-black text-sm leading-tight truncate">{sc.title}</div>
+                <div className="text-xs opacity-75 font-bold truncate">{sc.character}</div>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Active Web Audio API Waveform Visualizer */}
       <AudioWaveform
         isRecording={isRecording}
         onToggleRecording={() => setIsRecording(!isRecording)}
         onRecordingComplete={handleWaveformStop}
       />
 
-      {/* Conversation Dialogue Transcript */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border-2 space-y-6 ${
-          highContrast ? 'bg-slate-900 border-amber-400' : 'bg-white border-slate-200 shadow-sm'
+        className={`p-6 sm:p-8 rounded-[32px] border-2 space-y-6 ${
+          highContrast ? 'bg-slate-900 border-amber-400' : 'bg-white border-ink-900/15 shadow-card'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200/60 pb-4">
+        <div className="flex items-center justify-between border-b-2 border-cream-200 pb-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-lg">{selectedScenario.character}</span>
-            <span className="text-xs text-slate-400">&bull; {selectedScenario.role}</span>
+            <span className="font-black text-lg">{selectedScenario.character}</span>
+            <span className="text-xs opacity-60 font-bold">&bull; {selectedScenario.role}</span>
           </div>
 
           <button
             type="button"
             onClick={() => handleSelectScenario(selectedScenario)}
-            className="text-xs font-semibold flex items-center gap-1 opacity-70 hover:opacity-100"
+            className="!min-h-[38px] px-3.5 py-1.5 rounded-full bg-cream-100 text-xs font-black flex items-center gap-1 hover:bg-sunshine-200"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Restart Scenario
           </button>
         </div>
 
-        {/* Message Stream */}
         <div className="space-y-5 min-h-[220px]">
           {messages.map((m) => {
             const isAi = m.sender === 'ai';
@@ -238,10 +229,8 @@ export default function RoleplaySimulatorPage() {
                 className={`flex gap-3.5 ${isAi ? 'items-start' : 'items-start flex-row-reverse'}`}
               >
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold ${
-                    isAi
-                      ? 'bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300'
-                      : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 font-bold ${
+                    isAi ? 'bg-lavender-100 text-cobalt-600' : 'bg-sunshine-300 text-ink-900'
                   }`}
                 >
                   {isAi ? <Bot className="w-5 h-5" /> : <User className="w-5 h-5" />}
@@ -249,46 +238,33 @@ export default function RoleplaySimulatorPage() {
 
                 <div className={`max-w-[85%] space-y-2 ${isAi ? 'text-left' : 'text-right'}`}>
                   <div
-                    className={`p-5 rounded-2xl text-base leading-relaxed inline-block ${
+                    className={`p-5 rounded-[24px] text-base leading-relaxed inline-block border-2 ${
                       isAi
-                        ? highContrast
-                          ? 'bg-slate-800 border-2 border-slate-700 text-amber-100'
-                          : 'bg-slate-100 border border-slate-200 text-slate-800'
-                        : highContrast
-                        ? 'bg-amber-400 text-black font-semibold'
-                        : 'bg-primary-600 text-white shadow-sm'
+                        ? 'bg-cream-50 border-ink-900/10 text-ink-900'
+                        : 'bg-cobalt-500 border-cobalt-600 text-white shadow-sm'
                     }`}
                   >
-                    <p className="font-medium text-base">{m.text}</p>
+                    <p className="font-bold text-base">{m.text}</p>
 
                     {isAi && (
-                      <div className="mt-3 pt-2 border-t border-slate-300/30">
-                        <SpeechPlayer text={m.text} label="Listen to Voice" />
+                      <div className="mt-3 pt-2 border-t border-ink-900/10">
+                        <SpeechPlayer text={m.text} label="Listen to Voice" className="!min-h-[38px] !text-xs" />
                       </div>
                     )}
                   </div>
 
-                  {/* AI Feedback & Coaching Notes */}
                   {m.coaching && (
-                    <div
-                      className={`p-3.5 rounded-xl text-left border text-sm space-y-1 ${
-                        highContrast
-                          ? 'bg-slate-950 border-amber-400 text-amber-200'
-                          : 'bg-amber-50/80 border-amber-200 text-amber-900'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-bold text-xs uppercase tracking-wider">
+                    <div className="p-3.5 rounded-2xl text-left border-2 bg-sunshine-50 border-sunshine-400 text-ink-900 text-sm space-y-1">
+                      <div className="flex items-center justify-between font-black text-xs uppercase tracking-wider">
                         <span className="flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                          <Sparkles className="w-3.5 h-3.5 text-coral-500" />
                           AI English Coach
                         </span>
                         {m.score !== undefined && (
-                          <span className="text-emerald-600 font-bold">
-                            Fluency Score: {m.score}/100
-                          </span>
+                          <span className="text-tealbrand-700 font-black">Fluency Score: {m.score}/100</span>
                         )}
                       </div>
-                      <p className="text-sm font-medium">{m.coaching}</p>
+                      <p className="text-sm font-bold">{m.coaching}</p>
                     </div>
                   )}
                 </div>
@@ -297,16 +273,14 @@ export default function RoleplaySimulatorPage() {
           })}
 
           {isSubmitting && (
-            <div className="flex items-center gap-2 text-sm text-slate-500 italic pl-14">
-              <span className="w-2 h-2 rounded-full bg-primary-600 animate-ping" />
-              <span>Analyzing speech, grammar & tone...</span>
+            <div className="flex items-center gap-2 text-sm opacity-65 italic pl-14 font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-cobalt-500 animate-ping" />
+              <span>Analyzing speech, grammar &amp; tone...</span>
             </div>
           )}
         </div>
 
-        {/* Input Bar */}
-        <div className="pt-4 border-t border-slate-200/60 space-y-4">
-          {/* Central Voice Button */}
+        <div className="pt-4 border-t-2 border-cream-200 space-y-4">
           <div className="flex flex-col items-center justify-center">
             <WhatsAppVoiceButton
               isRecording={isRecording}
@@ -315,24 +289,21 @@ export default function RoleplaySimulatorPage() {
                 setInputMessage(spokenTranscript);
                 handleSendMessage(spokenTranscript);
               }}
-              onInterimSpeech={(interim) => {
-                setInputMessage(interim);
-              }}
+              onInterimSpeech={(interim) => setInputMessage(interim)}
               disabled={isSubmitting}
               label="बोलने के लिए माइक दबाएं (Tap to Speak)"
             />
           </div>
 
-          {/* Quick Suggested Phrasing Pill */}
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold opacity-70">Suggested Response:</span>
+            <span className="font-black opacity-70">Suggested Response:</span>
             <button
               type="button"
               onClick={() => {
                 setInputMessage(selectedScenario.samplePrompt);
                 handleSendMessage(selectedScenario.samplePrompt);
               }}
-              className="text-primary-600 dark:text-primary-400 underline font-medium truncate max-w-md text-left hover:opacity-80"
+              className="!min-h-[36px] text-cobalt-600 underline font-bold truncate max-w-md text-left hover:opacity-80"
             >
               &ldquo;{selectedScenario.samplePrompt}&rdquo;
             </button>
@@ -350,22 +321,16 @@ export default function RoleplaySimulatorPage() {
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               placeholder="या यहाँ लिखकर भेजें (Or type response here)..."
-              className={`flex-1 px-5 py-4 rounded-xl border-2 font-medium min-h-[52px] text-base focus:outline-none focus:ring-4 ${
-                highContrast
-                  ? 'bg-slate-800 border-amber-400 text-white focus:ring-amber-200'
-                  : 'bg-slate-50 border-slate-300 text-slate-900 focus:ring-primary-200 focus:border-primary-600'
-              }`}
+              className="flex-1 px-5 py-3.5 rounded-full border-2 border-ink-900/15 bg-cream-50 font-bold min-h-[52px] text-base focus:outline-none focus:ring-4 focus:border-cobalt-500 focus:ring-cobalt-100"
             />
 
             <button
               type="submit"
               disabled={!inputMessage.trim() || isSubmitting}
-              className={`px-7 py-4 rounded-xl font-bold min-h-[52px] flex items-center gap-2 transition-all ${
+              className={`px-7 py-3.5 rounded-full font-black min-h-[52px] flex items-center gap-2 transition-all ${
                 !inputMessage.trim() || isSubmitting
-                  ? 'opacity-40 cursor-not-allowed bg-slate-300'
-                  : highContrast
-                  ? 'bg-amber-400 text-black hover:bg-amber-300 border-2 border-white'
-                  : 'bg-primary-600 text-white hover:bg-primary-700 shadow-md'
+                  ? 'opacity-40 cursor-not-allowed bg-cream-300'
+                  : 'bg-cobalt-500 text-white hover:bg-cobalt-600 shadow-tactile'
               }`}
             >
               <span>Send</span>

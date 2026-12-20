@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import {
   Sparkles,
   BookOpen,
-  GraduationCap,
   MessageCircle,
   CheckCircle,
   XCircle,
@@ -15,10 +13,6 @@ import {
   RotateCcw,
   Award,
   ChevronRight,
-  HeartPulse,
-  ShoppingBag,
-  PhoneCall,
-  Users,
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
@@ -36,28 +30,22 @@ import {
 export default function LearnHubPage() {
   const { highContrast } = useAccessibility();
 
-  // Active section tab & level tier filter
   const [activeTab, setActiveTab] = useState<'idioms' | 'grammar' | 'templates' | 'repeat'>('idioms');
   const [selectedLevel, setSelectedLevel] = useState<ProficiencyTier>('all');
 
-  // Idioms state
   const [selectedIdiomCategory, setSelectedIdiomCategory] = useState<string>('All');
   const [savedIdioms, setSavedIdioms] = useState<Record<string, boolean>>({});
 
-  // Grammar state
   const [selectedGrammarId, setSelectedGrammarId] = useState<string>(GRAMMAR_TOPICS[0].id);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, { selected: number; submitted: boolean }>>({});
 
-  // Listen & Repeat state
   const [drillIdx, setDrillIdx] = useState(0);
   const [repeatAttempt, setRepeatAttempt] = useState('');
   const [repeatResult, setRepeatResult] = useState<any | null>(null);
   const [isEvaluatingRepeat, setIsEvaluatingRepeat] = useState(false);
 
-  // Template state
   const [templateIdx, setTemplateIdx] = useState(0);
 
-  // Bookmark an idiom or phrase
   const handleBookmark = async (word: string, hindiMeaning: string, phonetic?: string) => {
     try {
       const res = await fetch('/api/vocabulary', {
@@ -79,7 +67,6 @@ export default function LearnHubPage() {
     }
   };
 
-  // Submit quiz answer
   const handleQuizAnswer = async (topicId: string, optionIndex: number, correctIndex: number) => {
     const isCorrect = optionIndex === correctIndex;
     setQuizAnswers((prev) => ({
@@ -102,7 +89,6 @@ export default function LearnHubPage() {
     }
   };
 
-  // Evaluate Listen & Repeat
   const handleEvaluateRepeat = async (spokenText?: string) => {
     const text = (spokenText || repeatAttempt).trim();
     if (!text) return;
@@ -122,18 +108,15 @@ export default function LearnHubPage() {
       if (res.ok && data.success) {
         setRepeatResult(data.evaluation);
       } else {
-        const localEval = evaluateRepeatAttempt(currentDrill.targetEnglish, text);
-        setRepeatResult(localEval);
+        setRepeatResult(evaluateRepeatAttempt(currentDrill.targetEnglish, text));
       }
     } catch (e) {
-      const localEval = evaluateRepeatAttempt(currentDrill.targetEnglish, text);
-      setRepeatResult(localEval);
+      setRepeatResult(evaluateRepeatAttempt(currentDrill.targetEnglish, text));
     } finally {
       setIsEvaluatingRepeat(false);
     }
   };
 
-  // Filtered collections by selectedLevel
   const levelFilteredIdioms = IDIOMS_AND_PHRASES.filter(
     (i) => selectedLevel === 'all' || i.level.toLowerCase() === selectedLevel
   );
@@ -163,30 +146,30 @@ export default function LearnHubPage() {
   const currentDrill = activeDrills[drillIdx] || activeDrills[0];
 
   return (
-    <div className="space-y-8 py-6 max-w-5xl mx-auto px-4 sm:px-6">
-      {/* Top Welcome Header */}
+    <div className="space-y-8 py-2 max-w-5xl mx-auto">
+      {/* Top Header */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border-2 transition-all ${
+        className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-white'
-            : 'bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-emerald-200 text-slate-900 shadow-sm'
+            : 'bg-lavender-500 text-white border-ink-900/15 shadow-tactile-lg'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-sunshine-400 text-ink-900 border-2 border-ink-900 flex items-center justify-center font-black text-2xl shadow-tactile shrink-0">
               दीदी
             </div>
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
+              <div className="inline-flex items-center gap-2 px-3.5 py-0.5 rounded-full text-xs font-black bg-ink-900 text-sunshine-300">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Conversation Learning Hub • सीखने का खजाना</span>
+                <span>Conversation Learning Hub &bull; सीखने का खजाना</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                Idioms, Phrases & Practical Grammar
+                Idioms, Phrases &amp; Practical Grammar
               </h1>
-              <p className="text-base text-slate-700 dark:text-slate-300 font-medium">
-                आरती दीदी के साथ सीखें रोज़मर्रा के मुहावरे, बिना किसी उलझन का सरल व्याकरण और बातचीत के तैयार वाक्य!
+              <p className="text-base text-white/95 font-semibold">
+                आरती दीदी के साथ सीखें रोज़मर्रा के मुहावरे, सरल व्याकरण और बातचीत के तैयार वाक्य!
               </p>
             </div>
           </div>
@@ -196,85 +179,43 @@ export default function LearnHubPage() {
             label="दीदी से सुनें (Hindi)"
             lang="hi-IN"
             femaleVoice={true}
-            className="!px-4 !py-2.5 !text-sm shrink-0 shadow-sm"
+            className="!bg-white !text-ink-900 hover:!bg-sunshine-200 !text-sm shrink-0"
           />
         </div>
 
-        {/* Section Navigation Tabs */}
-        <div className="mt-6 pt-5 border-t border-emerald-200/70 dark:border-slate-700 flex flex-wrap gap-2.5">
-          <button
-            onClick={() => setActiveTab('idioms')}
-            className={`px-5 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2 transition-all ${
-              activeTab === 'idioms'
-                ? highContrast
-                  ? 'bg-emerald-400 text-black shadow-md'
-                  : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                : highContrast
-                ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                : 'bg-white/80 text-slate-700 hover:bg-white border border-emerald-200'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>🌟 मुहावरे & फ्रेजेस (Idioms)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('grammar')}
-            className={`px-5 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2 transition-all ${
-              activeTab === 'grammar'
-                ? highContrast
-                  ? 'bg-emerald-400 text-black shadow-md'
-                  : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                : highContrast
-                ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                : 'bg-white/80 text-slate-700 hover:bg-white border border-emerald-200'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>📘 सरल व्याकरण (Grammar)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('templates')}
-            className={`px-5 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2 transition-all ${
-              activeTab === 'templates'
-                ? highContrast
-                  ? 'bg-emerald-400 text-black shadow-md'
-                  : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                : highContrast
-                ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                : 'bg-white/80 text-slate-700 hover:bg-white border border-emerald-200'
-            }`}
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>🗣️ बातचीत के वाक्य (Phrases)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('repeat')}
-            className={`px-5 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2 transition-all ${
-              activeTab === 'repeat'
-                ? highContrast
-                  ? 'bg-emerald-400 text-black shadow-md'
-                  : 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                : highContrast
-                ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                : 'bg-white/80 text-slate-700 hover:bg-white border border-emerald-200'
-            }`}
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>🔁 सुनो और दोहराओ (Repeat Drill)</span>
-          </button>
+        {/* Tabs */}
+        <div className="mt-6 pt-5 border-t border-white/25 flex flex-wrap gap-2.5">
+          {[
+            { id: 'idioms', label: '🌟 मुहावरे & फ्रेजेस', icon: Sparkles },
+            { id: 'grammar', label: '📘 सरल व्याकरण', icon: BookOpen },
+            { id: 'templates', label: '🗣️ बातचीत के वाक्य', icon: MessageCircle },
+            { id: 'repeat', label: '🔁 सुनो और दोहराओ', icon: RotateCcw },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`!min-h-[48px] px-5 py-2 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
+                  isActive
+                    ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
+                    : 'bg-white/20 text-white border-white/25 hover:bg-white/30'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Level Selector Filter */}
+      {/* Level Selector */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-base sm:text-lg font-black text-slate-800 dark:text-slate-200">
-            कठिनाई स्तर चुनें • Filter Learning Content by Level:
-          </label>
-        </div>
+        <label className="text-base sm:text-lg font-black">
+          कठिनाई स्तर चुनें &bull; Filter Learning Content by Level:
+        </label>
         <LevelSelector
           selectedLevel={selectedLevel}
           onSelectLevel={setSelectedLevel}
@@ -282,23 +223,21 @@ export default function LearnHubPage() {
         />
       </div>
 
-      {/* ============================================================== */}
-      {/* TAB 1: IDIOMS & PHRASES                                        */}
-      {/* ============================================================== */}
+      {/* TAB 1: IDIOMS */}
       {activeTab === 'idioms' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 mr-2">
+            <span className="text-xs font-black uppercase tracking-wider opacity-65 mr-2">
               श्रेणी (Category):
             </span>
             {['All', 'Everyday', 'Health', 'Polite', 'Work & School', 'Emotions'].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedIdiomCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
+                className={`!min-h-[42px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition-all border-2 ${
                   selectedIdiomCategory === cat
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
+                    ? 'bg-ink-900 text-white border-ink-900 shadow-sm'
+                    : 'bg-white text-ink-900 border-ink-900/15 hover:bg-sunshine-100'
                 }`}
               >
                 {cat === 'All' ? 'सभी मुहावरे (All)' : cat}
@@ -306,25 +245,21 @@ export default function LearnHubPage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredIdioms.map((item) => {
               const isSaved = savedIdioms[item.phrase];
               return (
                 <div
                   key={item.id}
-                  className={`p-5 rounded-3xl border-2 flex flex-col justify-between space-y-4 transition-all hover:shadow-md ${
-                    highContrast
-                      ? 'bg-slate-950 border-slate-700 text-white'
-                      : 'bg-white border-slate-200'
-                  }`}
+                  className="p-6 rounded-[28px] border-2 bg-white border-ink-900/15 shadow-card flex flex-col justify-between space-y-4 hover:-translate-y-0.5 transition-all"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(item.level).classes}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(item.level).classes}`}>
                           {getTierBadge(item.level).label}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="px-3 py-0.5 rounded-full text-xs font-black bg-cream-200 text-ink-900">
                           {item.category}
                         </span>
                       </div>
@@ -333,50 +268,38 @@ export default function LearnHubPage() {
                         label="आवाज़ सुनें"
                         lang="en-IN"
                         femaleVoice={true}
-                        className="!px-3 !py-1 !text-xs"
+                        className="!px-3 !py-1 !text-xs !min-h-[38px]"
                       />
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-black text-slate-900 dark:text-white">
-                        &ldquo;{item.phrase}&rdquo;
-                      </h3>
-                      <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                        {item.meaningHindi}
-                      </p>
-                      <p className="text-xs text-slate-400 mt-0.5 font-mono">
-                        उच्चारण: {item.phoneticHindi}
-                      </p>
+                      <h3 className="text-xl font-black">&ldquo;{item.phrase}&rdquo;</h3>
+                      <p className="text-sm font-extrabold text-tealbrand-700 mt-0.5">{item.meaningHindi}</p>
+                      <p className="text-xs opacity-60 mt-0.5 font-mono font-bold">उच्चारण: {item.phoneticHindi}</p>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 space-y-1 text-sm">
-                      <p className="font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                        🇬🇧 {item.exampleEnglish}
-                      </p>
-                      <p className="text-slate-600 dark:text-slate-300 font-medium">
-                        🇮🇳 {item.exampleHindi}
-                      </p>
+                    <div className="p-3.5 rounded-2xl bg-sunshine-100 border-2 border-sunshine-300 space-y-1 text-sm">
+                      <p className="font-black">🇬🇧 {item.exampleEnglish}</p>
+                      <p className="font-bold opacity-80">🇮🇳 {item.exampleHindi}</p>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-xs text-slate-400">
-                      Meaning: {item.meaningEnglish}
-                    </span>
+                  <div className="pt-3 border-t-2 border-cream-200 flex items-center justify-between">
+                    <span className="text-xs opacity-65 font-bold">Meaning: {item.meaningEnglish}</span>
 
                     <button
                       onClick={() => handleBookmark(item.phrase, item.meaningHindi, item.phoneticHindi)}
                       disabled={isSaved}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                      className={`!min-h-[40px] px-4 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 transition-colors ${
                         isSaved
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 border border-slate-200 dark:border-slate-700'
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-lavender-100 text-cobalt-700 hover:bg-lavender-200 border border-lavender-300'
                       }`}
                     >
                       {isSaved ? (
                         <>
-                          <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Saved in शब्दकोश</span>
+                          <BookmarkCheck className="w-3.5 h-3.5" />
+                          <span>Saved</span>
                         </>
                       ) : (
                         <>
@@ -393,13 +316,11 @@ export default function LearnHubPage() {
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 2: PRACTICAL EVERYDAY GRAMMAR                              */}
-      {/* ============================================================== */}
+      {/* TAB 2: GRAMMAR */}
       {activeTab === 'grammar' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="space-y-2 lg:col-span-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 pl-1">
+          <div className="space-y-2.5 lg:col-span-1">
+            <span className="text-xs font-black uppercase tracking-wider opacity-60 pl-1">
               व्याकरण के विषय ({levelFilteredGrammar.length} Lessons):
             </span>
             <div className="space-y-2">
@@ -411,12 +332,8 @@ export default function LearnHubPage() {
                     onClick={() => setSelectedGrammarId(topic.id)}
                     className={`w-full p-4 rounded-2xl text-left border-2 transition-all flex items-center justify-between ${
                       selectedGrammarId === topic.id
-                        ? highContrast
-                          ? 'bg-slate-900 border-emerald-400 text-white shadow-md'
-                          : 'bg-emerald-50 border-emerald-300 text-emerald-950 shadow-sm'
-                        : highContrast
-                        ? 'bg-black border-slate-800 text-slate-300 hover:bg-slate-900'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-sunshine-100 border-ink-900 shadow-tactile'
+                        : 'bg-white border-ink-900/10 hover:bg-cream-50'
                     }`}
                   >
                     <div>
@@ -424,105 +341,80 @@ export default function LearnHubPage() {
                         <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${tier.classes}`}>
                           {tier.label}
                         </span>
-                        <span className="text-xs font-bold text-emerald-600">
-                          नियम {i + 1}
-                        </span>
+                        <span className="text-xs font-black text-cobalt-600">नियम {i + 1}</span>
                       </div>
-                      <h4 className="font-bold text-base leading-snug">
-                        {topic.titleHindi}
-                      </h4>
+                      <h4 className="font-black text-base leading-snug">{topic.titleHindi}</h4>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 opacity-50 shrink-0 ml-2" />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div
-            className={`lg:col-span-2 p-6 sm:p-8 rounded-3xl border-2 space-y-6 ${
-              highContrast
-                ? 'bg-slate-950 border-emerald-400 text-white'
-                : 'bg-white border-emerald-200 shadow-md'
-            }`}
-          >
+          <div className="lg:col-span-2 p-6 sm:p-8 rounded-[32px] border-2 bg-white border-ink-900/15 shadow-card space-y-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(selectedGrammarTopic.level).classes}`}>
+                <span className={`px-3 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(selectedGrammarTopic.level).classes}`}>
                   {getTierBadge(selectedGrammarTopic.level).label}
                 </span>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                <span className="px-3 py-1 rounded-full text-xs font-black bg-cream-200">
                   {selectedGrammarTopic.title}
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-                {selectedGrammarTopic.titleHindi}
-              </h2>
-              <p className="text-base text-slate-700 dark:text-slate-300 font-medium">
-                {selectedGrammarTopic.ruleSummaryHindi}
-              </p>
+              <h2 className="text-2xl sm:text-3xl font-black">{selectedGrammarTopic.titleHindi}</h2>
+              <p className="text-base opacity-80 font-semibold">{selectedGrammarTopic.ruleSummaryHindi}</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-mono text-base font-bold shadow-sm">
+            <div className="p-4 rounded-2xl bg-ink-900 text-sunshine-300 font-mono text-base font-black">
               💡 सरल फॉर्मूला: {selectedGrammarTopic.simpleFormula}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 space-y-1">
-                <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400 font-bold text-xs uppercase">
+              <div className="p-4 rounded-2xl bg-blush-100 border-2 border-coral-300 space-y-1">
+                <div className="flex items-center gap-1.5 text-coral-600 font-black text-xs uppercase">
                   <XCircle className="w-4 h-4" />
                   <span>गलत तरीका (Common Slip):</span>
                 </div>
-                <p className="font-bold text-base text-rose-950 dark:text-rose-100">
-                  &ldquo;{selectedGrammarTopic.wrongExample}&rdquo;
-                </p>
+                <p className="font-black text-base">&ldquo;{selectedGrammarTopic.wrongExample}&rdquo;</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1">
-                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase">
+              <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-1">
+                <div className="flex items-center gap-1.5 text-emerald-700 font-black text-xs uppercase">
                   <CheckCircle className="w-4 h-4" />
                   <span>सही तरीका (Correct):</span>
                 </div>
-                <p className="font-bold text-base text-emerald-950 dark:text-emerald-100">
-                  &ldquo;{selectedGrammarTopic.correctExample}&rdquo;
-                </p>
+                <p className="font-black text-base">&ldquo;{selectedGrammarTopic.correctExample}&rdquo;</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-sm leading-relaxed">
-              <p className="font-semibold text-slate-800 dark:text-slate-200">
+            <div className="p-4 rounded-2xl bg-lavender-100 border-2 border-lavender-300 space-y-2 text-sm leading-relaxed">
+              <p className="font-bold">
                 <strong>आरती दीदी का स्पष्टीकरण:</strong> {selectedGrammarTopic.explanationHindi}
               </p>
-              <p className="text-emerald-800 dark:text-emerald-400 font-medium italic">
+              <p className="text-cobalt-700 font-bold italic">
                 ✨ <strong>खास भारतीय टिप:</strong> {selectedGrammarTopic.practicalTipHindi}
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-emerald-50/50 dark:bg-slate-900 border-2 border-emerald-200 dark:border-slate-800 space-y-4">
+            <div className="p-5 rounded-2xl bg-sunshine-50 border-2 border-sunshine-400 space-y-4">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-500" />
-                <h4 className="font-black text-base">
-                  स्वयं परखें (Quick Check & Earn +10 Points):
-                </h4>
+                <Award className="w-5 h-5 text-coral-500" />
+                <h4 className="font-black text-base">स्वयं परखें (Quick Check &amp; Earn +10 Points):</h4>
               </div>
 
-              <p className="font-bold text-base text-slate-900 dark:text-white">
-                {selectedGrammarTopic.quiz.questionHindi}
-              </p>
+              <p className="font-black text-base">{selectedGrammarTopic.quiz.questionHindi}</p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {selectedGrammarTopic.quiz.options.map((opt, oIdx) => {
                   const state = quizAnswers[selectedGrammarTopic.id];
                   const isSelected = state?.selected === oIdx;
                   const isCorrect = oIdx === selectedGrammarTopic.quiz.correctIndex;
 
-                  let btnStyle = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-emerald-50';
+                  let btnStyle = 'bg-white border-ink-900/15 hover:bg-sunshine-100';
                   if (state?.submitted) {
-                    if (isCorrect) {
-                      btnStyle = 'bg-emerald-600 text-white border-emerald-600';
-                    } else if (isSelected) {
-                      btnStyle = 'bg-rose-500 text-white border-rose-500';
-                    }
+                    if (isCorrect) btnStyle = 'bg-emerald-500 text-white border-emerald-600';
+                    else if (isSelected) btnStyle = 'bg-coral-500 text-white border-coral-600';
                   }
 
                   return (
@@ -530,13 +422,9 @@ export default function LearnHubPage() {
                       key={oIdx}
                       disabled={state?.submitted}
                       onClick={() =>
-                        handleQuizAnswer(
-                          selectedGrammarTopic.id,
-                          oIdx,
-                          selectedGrammarTopic.quiz.correctIndex
-                        )
+                        handleQuizAnswer(selectedGrammarTopic.id, oIdx, selectedGrammarTopic.quiz.correctIndex)
                       }
-                      className={`p-3 rounded-xl border-2 font-bold text-sm text-left transition-all ${btnStyle}`}
+                      className={`p-3.5 rounded-2xl border-2 font-black text-sm text-left transition-all ${btnStyle}`}
                     >
                       {opt}
                     </button>
@@ -545,10 +433,9 @@ export default function LearnHubPage() {
               </div>
 
               {quizAnswers[selectedGrammarTopic.id]?.submitted && (
-                <div className="p-3 rounded-xl bg-white dark:bg-black border border-emerald-200 text-sm font-semibold text-emerald-900 dark:text-emerald-300 animate-fadeIn">
-                  {quizAnswers[selectedGrammarTopic.id].selected ===
-                  selectedGrammarTopic.quiz.correctIndex
-                    ? '🎉 बिल्कुल सही उत्तर! +10 Fluency Points जुड़ गए!'
+                <div className="p-3.5 rounded-2xl bg-white border-2 border-emerald-400 text-sm font-black text-emerald-900 animate-fadeIn">
+                  {quizAnswers[selectedGrammarTopic.id].selected === selectedGrammarTopic.quiz.correctIndex
+                    ? '🎉 बिल्कुल सही उत्तर! +10 Fluency Points जुड़ गए!'
                     : '❌ कोई बात नहीं! सही उत्तर है: ' +
                       selectedGrammarTopic.quiz.options[selectedGrammarTopic.quiz.correctIndex] +
                       ' — ' +
@@ -560,79 +447,58 @@ export default function LearnHubPage() {
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 3: CONVERSATION STARTERS & TEMPLATES                        */}
-      {/* ============================================================== */}
+      {/* TAB 3: TEMPLATES */}
       {activeTab === 'templates' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {activeTemplates.map((tmpl, idx) => (
               <button
                 key={tmpl.id}
                 onClick={() => setTemplateIdx(idx)}
-                className={`px-4 py-2 rounded-2xl font-bold text-sm transition-all border flex items-center gap-2 ${
+                className={`!min-h-[44px] px-4 py-2 rounded-full font-black text-sm transition-all border-2 flex items-center gap-2 ${
                   templateIdx === idx
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
+                    ? 'bg-ink-900 text-white border-ink-900 shadow-tactile'
+                    : 'bg-white text-ink-900 border-ink-900/15 hover:bg-sunshine-100'
                 }`}
               >
                 <span>{tmpl.situationHindi}</span>
-                <span className={`text-[10px] uppercase font-black px-1.5 py-0.5 rounded-full ${getTierBadge(tmpl.level).classes}`}>
+                <span className={`text-[10px] uppercase font-black px-2 py-0.5 rounded-full ${getTierBadge(tmpl.level).classes}`}>
                   {getTierBadge(tmpl.level).label.split('•')[0]}
                 </span>
               </button>
             ))}
           </div>
 
-          <div
-            className={`p-6 sm:p-8 rounded-3xl border-2 space-y-6 ${
-              highContrast
-                ? 'bg-slate-950 border-emerald-400 text-white'
-                : 'bg-white border-emerald-200 shadow-md'
-            }`}
-          >
+          <div className="p-6 sm:p-8 rounded-[32px] border-2 bg-white border-ink-900/15 shadow-card space-y-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(currentTemplate.level).classes}`}>
+                <span className={`px-3 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(currentTemplate.level).classes}`}>
                   {getTierBadge(currentTemplate.level).label}
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <span className="text-xs font-black uppercase tracking-wider text-tealbrand-700">
                   दैनिक जीवन का प्रसंग (Daily Life Context)
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-                {currentTemplate.situationHindi}
-              </h2>
+              <h2 className="text-2xl sm:text-3xl font-black">{currentTemplate.situationHindi}</h2>
             </div>
 
             <div className="space-y-4">
               {currentTemplate.phrases.map((phrase, pIdx) => (
-                <div
-                  key={pIdx}
-                  className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 space-y-3"
-                >
+                <div key={pIdx} className="p-5 rounded-[24px] bg-cream-50 border-2 border-ink-900/10 space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">
-                      &ldquo;{phrase.english}&rdquo;
-                    </p>
+                    <p className="text-lg sm:text-xl font-black leading-snug">&ldquo;{phrase.english}&rdquo;</p>
                     <SpeechPlayer
                       text={phrase.english}
                       label="आवाज़ सुनें"
                       lang="en-IN"
                       femaleVoice={true}
-                      className="!px-3 !py-1.5 !text-xs shrink-0"
+                      className="!px-3.5 !py-1.5 !text-xs !min-h-[40px] shrink-0"
                     />
                   </div>
-
-                  <p className="text-base font-semibold text-emerald-800 dark:text-emerald-300">
-                    🇮🇳 {phrase.hindi}
-                  </p>
-                  <p className="text-xs text-slate-400 font-mono">
-                    उच्चारण: {phrase.phoneticHindi}
-                  </p>
-
+                  <p className="text-base font-extrabold text-tealbrand-700">🇮🇳 {phrase.hindi}</p>
+                  <p className="text-xs opacity-65 font-mono font-bold">उच्चारण: {phrase.phoneticHindi}</p>
                   {phrase.tipHindi && (
-                    <p className="text-xs text-slate-500 italic border-t border-slate-200/60 dark:border-slate-800 pt-2">
+                    <p className="text-xs opacity-80 font-bold italic border-t-2 border-cream-200 pt-2">
                       💡 {phrase.tipHindi}
                     </p>
                   )}
@@ -643,80 +509,58 @@ export default function LearnHubPage() {
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 4: LISTEN & REPEAT DRILL (COACH SPEAKS -> YOU REPEAT)       */}
-      {/* ============================================================== */}
+      {/* TAB 4: LISTEN & REPEAT */}
       {activeTab === 'repeat' && (
         <div className="space-y-6">
-          <div
-            className={`p-6 sm:p-8 rounded-3xl border-2 space-y-6 transition-all ${
-              highContrast
-                ? 'bg-slate-950 border-emerald-400 text-white'
-                : 'bg-white border-emerald-200 shadow-md'
-            }`}
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="p-6 sm:p-8 rounded-[32px] border-2 bg-white border-ink-900/15 shadow-card space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-cream-200 pb-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${getTierBadge(currentDrill.level).classes}`}>
                     {getTierBadge(currentDrill.level).label}
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    अभ्यास {drillIdx + 1} / {activeDrills.length} • {currentDrill.categoryHindi}
+                  <span className="text-xs font-black uppercase tracking-wider text-tealbrand-700">
+                    अभ्यास {drillIdx + 1} / {activeDrills.length} &bull; {currentDrill.categoryHindi}
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
-                  पहले दीदी को सुनें, फिर खुद दोहराएं (Listen & Repeat)
+                <h2 className="text-xl sm:text-2xl font-black mt-0.5">
+                  पहले दीदी को सुनें, फिर खुद दोहराएं (Listen &amp; Repeat)
                 </h2>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
-                    const prev = (drillIdx - 1 + REPEAT_DRILLS.length) % REPEAT_DRILLS.length;
-                    setDrillIdx(prev);
+                    setDrillIdx((drillIdx - 1 + REPEAT_DRILLS.length) % REPEAT_DRILLS.length);
                     setRepeatAttempt('');
                     setRepeatResult(null);
                   }}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold hover:bg-slate-50"
+                  className="!min-h-[42px] px-4 py-1.5 rounded-full bg-cream-100 border-2 border-ink-900/15 text-sm font-black"
                 >
                   पिछला
                 </button>
                 <button
                   onClick={() => {
-                    const next = (drillIdx + 1) % REPEAT_DRILLS.length;
-                    setDrillIdx(next);
+                    setDrillIdx((drillIdx + 1) % REPEAT_DRILLS.length);
                     setRepeatAttempt('');
                     setRepeatResult(null);
                   }}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold hover:bg-slate-50"
+                  className="!min-h-[42px] px-4 py-1.5 rounded-full bg-cream-100 border-2 border-ink-900/15 text-sm font-black"
                 >
                   अगला
                 </button>
               </div>
             </div>
 
-            <div
-              className={`p-6 rounded-2xl border-2 space-y-4 ${
-                highContrast
-                  ? 'bg-black border-slate-700'
-                  : 'bg-emerald-50/70 border-emerald-200'
-              }`}
-            >
+            <div className="p-6 rounded-[24px] border-2 bg-sunshine-100 border-sunshine-400 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">
+                  <span className="text-xs font-black uppercase tracking-wide text-tealbrand-700">
                     आरती दीदी का वाक्य (Listen to Coach):
                   </span>
-                  <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-snug">
-                    &ldquo;{currentDrill.targetEnglish}&rdquo;
-                  </p>
-                  <p className="text-base font-bold text-emerald-800 dark:text-emerald-400">
-                    🇮🇳 {currentDrill.hindiMeaning}
-                  </p>
-                  <p className="text-xs text-slate-500 font-mono">
-                    उच्चारण: {currentDrill.phoneticHindi}
-                  </p>
+                  <p className="text-2xl sm:text-3xl font-black leading-snug">&ldquo;{currentDrill.targetEnglish}&rdquo;</p>
+                  <p className="text-base font-extrabold text-tealbrand-700">🇮🇳 {currentDrill.hindiMeaning}</p>
+                  <p className="text-xs opacity-65 font-mono font-bold">उच्चारण: {currentDrill.phoneticHindi}</p>
                 </div>
 
                 <SpeechPlayer
@@ -725,31 +569,25 @@ export default function LearnHubPage() {
                   lang="en-IN"
                   femaleVoice={true}
                   size="large"
-                  className="!px-5 !py-3 !text-base shrink-0 shadow-md"
+                  className="shrink-0"
                 />
               </div>
             </div>
 
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+                <span className="w-8 h-8 rounded-full bg-cobalt-500 text-white flex items-center justify-center font-black text-sm">
                   2
                 </span>
-                <h3 className="text-lg font-black">
-                  अब आप माइक दबाकर इस वाक्य को दोहराएं (Repeat after Didi):
-                </h3>
+                <h3 className="text-lg font-black">अब आप माइक दबाकर इस वाक्य को दोहराएं:</h3>
               </div>
 
               <textarea
                 rows={2}
                 value={repeatAttempt}
                 onChange={(e) => setRepeatAttempt(e.target.value)}
-                placeholder="यहाँ दोहराकर बोलें या लिखें... (उदा. Could you please speak a little more slowly?)"
-                className={`w-full p-4 rounded-2xl border-2 text-lg font-medium focus:outline-none focus:ring-4 transition-all ${
-                  highContrast
-                    ? 'bg-slate-950 border-white text-white focus:ring-emerald-400'
-                    : 'bg-slate-50 border-slate-200 focus:border-indigo-500 focus:ring-indigo-100'
-                }`}
+                placeholder="यहाँ दोहराकर बोलें या लिखें..."
+                className="w-full p-4 rounded-2xl border-2 border-ink-900/15 bg-cream-50 text-lg font-bold focus:outline-none focus:ring-4 focus:border-cobalt-500 focus:ring-cobalt-100"
               />
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -761,102 +599,83 @@ export default function LearnHubPage() {
                     }}
                     disabled={isEvaluatingRepeat}
                   />
-                  <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    माइक दबाकर दोहराएं (Tap to Repeat)
-                  </span>
+                  <span className="text-sm font-black opacity-80">माइक दबाकर दोहराएं</span>
                 </div>
 
                 <button
                   onClick={() => handleEvaluateRepeat()}
                   disabled={isEvaluatingRepeat || !repeatAttempt.trim()}
-                  className={`w-full sm:w-auto px-8 py-3.5 rounded-2xl font-black text-lg min-h-[52px] flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full sm:w-auto px-8 py-3.5 rounded-full font-black text-lg min-h-[56px] flex items-center justify-center gap-2 transition-all ${
                     isEvaluatingRepeat || !repeatAttempt.trim()
-                      ? 'opacity-50 cursor-not-allowed bg-slate-300 text-slate-600'
-                      : highContrast
-                      ? 'bg-indigo-400 text-black hover:bg-indigo-300'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20'
+                      ? 'opacity-40 cursor-not-allowed bg-cream-300'
+                      : 'bg-cobalt-500 text-white hover:bg-cobalt-600 shadow-tactile'
                   }`}
                 >
                   <CheckCircle className="w-5 h-5" />
-                  <span>{isEvaluatingRepeat ? 'परख रहे हैं...' : 'मेरा उच्चारण जाँचें (Check Repeat)'}</span>
+                  <span>{isEvaluatingRepeat ? 'परख रहे हैं...' : 'मेरा उच्चारण जाँचें'}</span>
                 </button>
               </div>
             </div>
 
             {repeatResult && (
               <div
-                className={`p-6 rounded-2xl border-2 space-y-4 animate-fadeIn ${
-                  repeatResult.isSuccess
-                    ? 'bg-emerald-50/80 border-emerald-300 text-slate-900 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-white'
-                    : 'bg-amber-50/80 border-amber-300 text-slate-900 dark:bg-amber-950/40 dark:border-amber-700 dark:text-white'
+                className={`p-6 rounded-[24px] border-2 space-y-4 animate-fadeIn ${
+                  repeatResult.isSuccess ? 'bg-emerald-50 border-emerald-400' : 'bg-sunshine-50 border-sunshine-400'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-black ${
-                        repeatResult.accuracy >= 85 ? 'bg-emerald-600' : 'bg-amber-600'
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center text-white font-black ${
+                        repeatResult.accuracy >= 85 ? 'bg-tealbrand-500' : 'bg-coral-500'
                       }`}
                     >
                       {repeatResult.accuracy}%
                     </div>
                     <div>
-                      <h4 className="text-lg font-black">
-                        Clarity Score: {repeatResult.accuracy}% Match
-                      </h4>
-                      <p className="text-sm font-semibold opacity-90">
-                        {repeatResult.feedbackHindi}
-                      </p>
+                      <h4 className="text-lg font-black">Clarity Score: {repeatResult.accuracy}% Match</h4>
+                      <p className="text-sm font-bold opacity-85">{repeatResult.feedbackHindi}</p>
                     </div>
                   </div>
 
                   {repeatResult.isSuccess && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white dark:bg-black font-bold text-xs">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                      +15 Points
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sunshine-400 font-black text-xs">
+                      <Sparkles className="w-3.5 h-3.5" /> +15 Points
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-1 pt-2">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">
-                    शब्द-दर-शब्द मिलान (Word Breakdown):
-                  </span>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {repeatResult.wordStatus.map((w: any, idx: number) => (
-                      <span
-                        key={idx}
-                        className={`px-3 py-1 rounded-lg text-sm font-bold border ${
-                          w.matched
-                            ? 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-900 dark:text-emerald-100'
-                            : 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-900 dark:text-rose-100'
-                        }`}
-                      >
-                        {w.matched ? '✓' : '✗'} {w.word}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {repeatResult.wordStatus.map((w: any, idx: number) => (
+                    <span
+                      key={idx}
+                      className={`px-3.5 py-1 rounded-full text-sm font-black border ${
+                        w.matched ? 'bg-emerald-100 text-emerald-900 border-emerald-400' : 'bg-blush-100 text-coral-600 border-coral-300'
+                      }`}
+                    >
+                      {w.matched ? '✓' : '✗'} {w.word}
+                    </span>
+                  ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-ink-900/10">
                   <button
                     onClick={() => {
                       setRepeatResult(null);
                       setRepeatAttempt('');
                     }}
-                    className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm"
+                    className="px-5 py-2.5 rounded-full bg-white border-2 border-ink-900/15 font-black text-sm"
                   >
                     दोबारा बोलें (Retry)
                   </button>
 
                   <button
                     onClick={() => {
-                      const next = (drillIdx + 1) % REPEAT_DRILLS.length;
-                      setDrillIdx(next);
+                      setDrillIdx((drillIdx + 1) % REPEAT_DRILLS.length);
                       setRepeatAttempt('');
                       setRepeatResult(null);
                     }}
-                    className="px-5 py-2 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center gap-2 hover:bg-emerald-700"
+                    className="px-6 py-2.5 rounded-full bg-ink-900 text-white font-black text-sm flex items-center gap-2 hover:bg-cobalt-600"
                   >
                     <span>अगला वाक्य (Next Drill)</span>
                     <ArrowRight className="w-4 h-4" />

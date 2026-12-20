@@ -3,19 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 248, 250, 252;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 31, 25, 28;
+  --canvas-cream: #FBF7F0;
+  --canvas-warm: #F5EDE0;
+  --ink-dark: #1F191C;
+  --sunshine: #FFCA3A;
+  --cobalt: #4361EE;
+  --lavender: #EAE6FF;
+  --tealbrand: #00A8B5;
+  --coral: #FF6B57;
+  --blush: #FCE7EC;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: radial-gradient(circle at 12% 8%, rgba(255, 202, 58, 0.12) 0%, transparent 36%),
+    radial-gradient(circle at 88% 15%, rgba(0, 168, 181, 0.10) 0%, transparent 38%),
+    radial-gradient(circle at 80% 85%, rgba(67, 97, 238, 0.08) 0%, transparent 40%),
+    var(--canvas-cream);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   font-size: 1.125rem; /* 18px base typography for seniors & adult learners */
   line-height: 1.6;
@@ -38,18 +43,18 @@ a.action-btn,
 
 /* Accessible focus styling for seniors & keyboard navigation */
 *:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid #4361EE;
   outline-offset: 3px;
 }
 
 .high-contrast *:focus-visible {
-  outline: 3px solid #f59e0b;
+  outline: 3px solid #FFCA3A;
   outline-offset: 3px;
 }
 
 /* High Contrast Override Theme */
 .high-contrast {
-  background-color: #030712 !important;
+  background: #030712 !important;
   color: #fef08a !important;
 }
 
@@ -61,4 +66,90 @@ a.action-btn,
 /* Perspective for 3D flashcard flip */
 .perspective-1000 {
   perspective: 1000px;
+}
+
+/* Signature Template Diagonal-Stripe Patterns (for Progress Bars & Dot Grids) */
+.bg-stripe-lavender {
+  background-color: #EAE6FF;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(139, 124, 246, 0.34),
+    rgba(139, 124, 246, 0.34) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+.bg-stripe-terracotta {
+  background-color: #FFE4D6;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(217, 95, 51, 0.48),
+    rgba(217, 95, 51, 0.48) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+.bg-stripe-teal {
+  background-color: #DDF7F9;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 168, 181, 0.35),
+    rgba(0, 168, 181, 0.35) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+.bg-stripe-sunshine {
+  background-color: #FFF4CC;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.35),
+    rgba(245, 158, 11, 0.35) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+/* Subtle playful animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-fadeIn,
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* Hide scrollbars cleanly for horizontal pill rails */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

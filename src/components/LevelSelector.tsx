@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Layers } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { ProficiencyTier, PROFICIENCY_TIERS } from '@/lib/curriculum';
 
 interface LevelSelectorProps {
@@ -31,37 +31,37 @@ export default function LevelSelector({
             label: 'All Levels',
             hindi: 'सभी स्तर',
             iconEmoji: '📚',
-            activeClass: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-md',
+            activeClass: 'bg-ink-900 text-white shadow-tactile border-ink-900',
           },
         ]
       : []),
     {
       id: 'level_0',
       label: 'Level 0: Foundations',
-      hindi: 'बुनियादी स्तर (Level 0)',
+      hindi: 'बुनियादी (Level 0)',
       iconEmoji: '🌱',
-      activeClass: 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30 ring-2 ring-cyan-400',
+      activeClass: 'bg-tealbrand-500 text-white shadow-tactile border-ink-900/15',
     },
     {
       id: 'beginner',
       label: 'Level 1: Beginner',
       hindi: 'शुरुआती स्तर',
       iconEmoji: '🟢',
-      activeClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 ring-2 ring-emerald-400',
+      activeClass: 'bg-emerald-500 text-white shadow-tactile border-ink-900/15',
     },
     {
       id: 'intermediate',
       label: 'Level 2: Intermediate',
       hindi: 'मध्यम स्तर',
       iconEmoji: '🟡',
-      activeClass: 'bg-amber-600 text-white shadow-md shadow-amber-600/30 ring-2 ring-amber-400',
+      activeClass: 'bg-sunshine-400 text-ink-900 shadow-tactile border-ink-900/20',
     },
     {
       id: 'advanced',
       label: 'Level 3: Advanced',
       hindi: 'उन्नत स्तर',
-      iconEmoji: '🔴',
-      activeClass: 'bg-purple-600 text-white shadow-md shadow-purple-600/30 ring-2 ring-purple-400',
+      iconEmoji: '🟣',
+      activeClass: 'bg-cobalt-500 text-white shadow-tactile border-ink-900/15',
     },
   ];
 
@@ -69,40 +69,39 @@ export default function LevelSelector({
 
   return (
     <div className={`space-y-3 ${className}`}>
-      {/* Pills Container */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
+      <div className="flex flex-wrap items-center gap-2.5 p-2 bg-white rounded-[24px] border-2 border-ink-900/10 shadow-sm">
         {tiers.map((tier) => {
           const isSelected = currentLevel === tier.id;
           return (
             <button
               key={tier.id}
+              type="button"
               onClick={() => handleSelect(tier.id)}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all ${
+              className={`!min-h-[48px] flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-full font-black text-xs sm:text-sm transition-all border-2 ${
                 isSelected
                   ? tier.activeClass
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                  : 'bg-cream-50 text-ink-900/80 border-transparent hover:bg-cream-200'
               }`}
             >
               <span>{tier.iconEmoji}</span>
               <span className="whitespace-nowrap">{tier.hindi}</span>
-              <span className="hidden md:inline text-xs opacity-80">({tier.label})</span>
+              <span className="hidden md:inline text-[11px] opacity-80">({tier.label})</span>
             </button>
           );
         })}
       </div>
 
-      {/* Dynamic guidance ribbon based on chosen level */}
       {currentMetadata && (
         <div
-          className={`px-4 py-2.5 rounded-xl border text-sm flex items-center justify-between gap-3 ${currentMetadata.colorScheme.bg} ${currentMetadata.colorScheme.border} ${currentMetadata.colorScheme.text}`}
+          className={`px-4 py-3 rounded-2xl border-2 text-sm flex items-center justify-between gap-3 ${currentMetadata.colorScheme.bg} ${currentMetadata.colorScheme.border} ${currentMetadata.colorScheme.text}`}
         >
-          <div className="flex items-center gap-2 font-medium">
+          <div className="flex items-center gap-2 font-bold">
             <Sparkles className="w-4 h-4 flex-shrink-0" />
             <span>
               <strong>{currentMetadata.titleHindi} ({currentMetadata.title}):</strong> {currentMetadata.taglineHindi}
             </span>
           </div>
-          <span className="hidden sm:inline text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-white/70 dark:bg-black/30">
+          <span className="hidden sm:inline text-xs font-black uppercase px-3 py-1 rounded-full bg-white/80 text-ink-900">
             Curated Tier
           </span>
         </div>

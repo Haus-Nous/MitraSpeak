@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Mic, Square, Sparkles, AlertCircle, Volume2 } from 'lucide-react';
+import { Mic, Square, AlertCircle } from 'lucide-react';
 import { useAccessibility } from './ui/AccessibilityProvider';
 
 interface WhatsAppVoiceButtonProps {
@@ -35,7 +35,6 @@ export default function WhatsAppVoiceButton({
   const onInterimSpeechRef = useRef(onInterimSpeech);
   const onToggleRecordingRef = useRef(onToggleRecording);
 
-  // Keep refs updated with current callbacks without tearing down recognition
   useEffect(() => {
     onSpeechRecognizedRef.current = onSpeechRecognized;
     onInterimSpeechRef.current = onInterimSpeech;
@@ -44,7 +43,6 @@ export default function WhatsAppVoiceButton({
 
   const isRecording = externalIsRecording !== undefined ? externalIsRecording : internalRecording;
 
-  // Cleanup recognition on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
@@ -81,11 +79,9 @@ export default function WhatsAppVoiceButton({
       return;
     }
 
-    // Attempt to prompt/verify microphone permission on mobile
     if (navigator?.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        // Release stream immediately so SpeechRecognition can take audio device
         stream.getTracks().forEach((track) => track.stop());
       } catch (permErr: any) {
         console.warn('Microphone permission request error:', permErr);
@@ -187,7 +183,6 @@ export default function WhatsAppVoiceButton({
 
   const handleClick = () => {
     if (disabled) return;
-
     if (isRecording) {
       stopRecognition();
     } else {
@@ -196,13 +191,12 @@ export default function WhatsAppVoiceButton({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-1 w-full max-w-sm mx-auto">
+    <div className="flex flex-col items-center justify-center gap-2.5 py-1 w-full max-w-sm mx-auto">
       <div className="relative">
-        {/* Pulsing Outer Rings during active recording */}
         {isRecording && (
           <>
-            <span className="absolute -inset-3 rounded-full bg-emerald-400 opacity-75 animate-ping" />
-            <span className="absolute -inset-6 rounded-full bg-emerald-300 opacity-30 animate-pulse" />
+            <span className="absolute -inset-3 rounded-full bg-coral-400 opacity-75 animate-ping" />
+            <span className="absolute -inset-6 rounded-full bg-sunshine-300 opacity-40 animate-pulse" />
           </>
         )}
 
@@ -215,14 +209,14 @@ export default function WhatsAppVoiceButton({
             size === 'small'
               ? 'w-14 h-14'
               : size === 'large'
-              ? 'w-24 h-24 sm:w-26 sm:h-26'
-              : 'w-20 h-20 sm:w-22 sm:h-22'
-          } rounded-full flex items-center justify-center transition-all duration-200 transform active:scale-95 shadow-xl focus:outline-none focus:ring-4 ${
+              ? 'w-24 h-24 sm:w-28 sm:h-28'
+              : 'w-20 h-20'
+          } rounded-full flex items-center justify-center transition-all duration-200 transform active:scale-95 shadow-tactile-lg focus:outline-none focus:ring-4 border-2 ${
             isRecording
-              ? 'bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-300 ring-4 ring-rose-300 animate-pulse'
+              ? 'bg-coral-500 hover:bg-coral-600 text-white border-ink-900 focus:ring-coral-200 ring-4 ring-coral-200 animate-pulse'
               : highContrast
-              ? 'bg-emerald-400 hover:bg-emerald-300 text-black border-4 border-white focus:ring-emerald-200'
-              : 'bg-emerald-600 hover:bg-emerald-700 text-white focus:ring-emerald-300 ring-4 ring-emerald-100'
+              ? 'bg-amber-400 hover:bg-amber-300 text-black border-white focus:ring-amber-200'
+              : 'bg-tealbrand-500 hover:bg-tealbrand-600 text-white border-ink-900/20 focus:ring-tealbrand-200 ring-4 ring-tealbrand-100'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
           {isRecording ? (
@@ -233,39 +227,35 @@ export default function WhatsAppVoiceButton({
         </button>
       </div>
 
-      {/* Live Transcript / Hearing Feedback for Real Perception */}
       {isRecording && (
-        <div className="w-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 rounded-2xl px-4 py-2 text-center animate-fade-in shadow-sm">
-          <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+        <div className="w-full bg-sunshine-100 border-2 border-sunshine-400 rounded-2xl px-4 py-2 text-center animate-fade-in shadow-sm">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-black text-ink-900">
+            <span className="w-2.5 h-2.5 rounded-full bg-coral-500 animate-ping" />
             <span>आपकी आवाज़ सुनी जा रही है:</span>
           </div>
-          <p className="text-sm font-black text-emerald-900 dark:text-white mt-0.5 truncate">
+          <p className="text-sm font-black text-ink-900 mt-0.5 truncate">
             {liveTranscript ? `“${liveTranscript}”` : 'बोलिए... (Say your answer)'}
           </p>
         </div>
       )}
 
-      {/* Error Message with Help */}
       {errorMessage && !isRecording && (
-        <div className="w-full bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 rounded-2xl p-2.5 text-center flex items-center justify-center gap-1.5 text-xs text-rose-800 dark:text-rose-200 font-bold">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+        <div className="w-full bg-coral-50 border-2 border-coral-300 rounded-2xl p-2.5 text-center flex items-center justify-center gap-1.5 text-xs text-coral-600 font-bold">
+          <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Clear Bilingual Guidance for Mothers & Seniors */}
       {!isRecording && (
         <div className="text-center space-y-0.5">
-          <p className="text-sm sm:text-base font-black text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5">
-            <span>{label || 'बोलने के लिए हरा बटन दबाएं'}</span>
+          <p className="text-sm sm:text-base font-black flex items-center justify-center gap-1.5">
+            <span>{label || 'बोलने के लिए माइक बटन दबाएं'}</span>
           </p>
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Tap green mic to speak &bull; बोलते ही शब्द लिखे जाएँगे
+          <p className="text-xs font-bold opacity-60">
+            Tap mic to speak &bull; बोलते ही शब्द लिखे जाएँगे
           </p>
         </div>
       )}
     </div>
   );
 }
-

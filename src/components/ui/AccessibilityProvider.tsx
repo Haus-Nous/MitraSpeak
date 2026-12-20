@@ -23,7 +23,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const [soundSpeed, setSoundSpeed] = useState(0.85); // Gentle senior-friendly default
 
   useEffect(() => {
-    // Load from localStorage if present
     const saved = localStorage.getItem('linguaflow_a11y');
     if (saved) {
       try {
@@ -71,7 +70,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     else handleSetFontSize('normal');
   };
 
-  // Compute CSS class based on accessibility settings
   let fontClass = 'text-base';
   if (fontSize === 'large') fontClass = 'text-lg';
   if (fontSize === 'extra-large') fontClass = 'text-xl';
@@ -91,7 +89,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     >
       <div
         className={`min-h-screen ${
-          highContrast ? 'bg-slate-950 text-amber-100 high-contrast' : 'bg-slate-50 text-slate-900'
+          highContrast ? 'bg-slate-950 text-amber-100 high-contrast' : 'bg-transparent text-ink-900'
         } ${fontClass} transition-colors duration-200`}
       >
         {children}

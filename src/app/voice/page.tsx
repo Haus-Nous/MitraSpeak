@@ -3,14 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  Mic,
-  Volume2,
   Sparkles,
   ArrowRight,
-  RotateCcw,
-  Languages,
-  CheckCircle2,
-  HelpCircle,
   MessageCircle,
 } from 'lucide-react';
 import AartiDidiAvatar, { AvatarState } from '@/components/AartiDidiAvatar';
@@ -29,7 +23,6 @@ export default function VoiceRoomPage() {
     'Hello! Speak freely using the microphone. I am here to guide you with warmth.'
   );
 
-  const [spokenText, setSpokenText] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [conversation, setConversation] = useState<
     Array<{
@@ -42,21 +35,18 @@ export default function VoiceRoomPage() {
   >([
     {
       sender: 'didi',
-      english: 'Namaste! Tap the big green mic below and speak in Hindi or English.',
-      hindi: 'नमस्ते! नीचे दिए गए बड़े हरे माइक को दबाकर हिंदी या अंग्रेजी में बोलिए।',
-      phoneticHindi: 'नमस्ते! टैप द बिग ग्रीन माइक बिलो एंड स्पीक इन हिंदी और इंग्लिश।',
+      english: 'Namaste! Tap the big mic below and speak in Hindi or English.',
+      hindi: 'नमस्ते! नीचे दिए गए बड़े माइक को दबाकर हिंदी या अंग्रेजी में बोलिए।',
+      phoneticHindi: 'नमस्ते! टैप द बिग माइक बिलो एंड स्पीक इन हिंदी और इंग्लिश।',
     },
   ]);
 
-  // Handle Voice Input
   const handleVoiceInput = async (transcript: string) => {
     if (!transcript.trim()) return;
 
-    setSpokenText(transcript);
     setAvatarState('listening');
     setIsProcessing(true);
 
-    // Add user message to conversation
     setConversation((prev) => [
       ...prev,
       {
@@ -67,7 +57,6 @@ export default function VoiceRoomPage() {
     ]);
 
     try {
-      // Call translate-coach / chat evaluation
       const res = await fetch('/api/translate-coach', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,7 +86,6 @@ export default function VoiceRoomPage() {
           },
         ]);
       } else {
-        // Fallback friendly response
         setAvatarState('speaking');
         setAvatarHindi(`शाबाश! आपने बोला: "${transcript}"। अब इसे मेरे साथ दोहराएँ।`);
         setConversation((prev) => [
@@ -117,65 +105,67 @@ export default function VoiceRoomPage() {
     }
   };
 
-  // Quick Prompt Prompts for Seniors
   const quickPrompts = [
     {
       title: 'सब्जी मंडी (Vegetables)',
       prompt: 'भैया, ताज़े टमाटर क्या भाव दिए?',
-      englishHint: 'Bhaiya, what is the price of fresh tomatoes?',
+      bg: 'bg-sunshine-100 border-sunshine-400 hover:bg-sunshine-200',
+      badge: 'text-ink-900',
     },
     {
       title: 'डॉक्टर क्लिनिक (Doctor)',
       prompt: 'डॉक्टर साहब, कल से सिर में दर्द है।',
-      englishHint: 'Doctor, I have a headache since yesterday.',
+      bg: 'bg-blush-100 border-coral-300 hover:bg-blush-200',
+      badge: 'text-coral-600',
     },
     {
       title: 'स्कूल पीटीएम (School PTM)',
       prompt: 'मेरा बच्चा घर पर नियमित पढ़ता है।',
-      englishHint: 'My child studies regularly at home.',
+      bg: 'bg-lavender-100 border-lavender-300 hover:bg-lavender-200',
+      badge: 'text-cobalt-700',
     },
   ];
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto px-3 sm:px-6">
+    <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header Banner */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border-2 transition-all ${
+        className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-white'
-            : 'bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-100/60 border-emerald-200 text-slate-900 shadow-sm'
+            : 'bg-gradient-to-r from-cobalt-500 to-tealbrand-500 text-white border-ink-900/15 shadow-tactile-lg'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-sm">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black bg-sunshine-400 text-ink-900 shadow-sm">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Voice Room • दीदी से सीधी बातचीत</span>
+              <span>Voice Room &bull; दीदी से सीधी बातचीत</span>
             </span>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
               आरती दीदी का वॉइस रूम
             </h1>
-            <p className="text-base sm:text-lg text-slate-700 dark:text-slate-300 font-medium">
+            <p className="text-base sm:text-lg text-white/90 font-semibold">
               माइक दबाएँ, बेझिझक बोलें — न कोई परीक्षा, न कोई डर!
             </p>
           </div>
 
           <Link
             href="/classroom"
-            className="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-slate-50 transition-all shrink-0"
+            className="px-5 py-3 rounded-full bg-white text-ink-900 border-2 border-ink-900/15 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-tactile hover:bg-sunshine-200 transition-all shrink-0"
           >
             <span>कक्षा में जाएँ (Classroom)</span>
-            <ArrowRight className="w-4 h-4 text-emerald-600" />
+            <ArrowRight className="w-4 h-4 text-cobalt-600" />
           </Link>
         </div>
       </div>
 
       {/* Centered Aarti Didi Avatar & Main Mic Section */}
       <div
-        className={`p-6 sm:p-10 rounded-3xl border-2 text-center space-y-6 ${
+        className={`p-6 sm:p-10 rounded-[32px] border-2 text-center space-y-6 ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-white'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-md'
+            : 'bg-white border-ink-900/10 shadow-card'
         }`}
       >
         <div className="flex justify-center">
@@ -187,26 +177,24 @@ export default function VoiceRoomPage() {
           />
         </div>
 
-        {/* Giant WhatsApp Microphone Button (Touch target >= 56px, size large) */}
         <div className="pt-2 flex flex-col items-center justify-center space-y-3">
-          <div className="p-2 rounded-full bg-emerald-100/60 dark:bg-emerald-950/40 ring-8 ring-emerald-500/10">
+          <div className="p-3 rounded-full bg-tealbrand-50 ring-8 ring-tealbrand-100">
             <WhatsAppVoiceButton
               lang="en-IN"
               size="large"
               onSpeechRecognized={handleVoiceInput}
             />
           </div>
-          <p className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
+          <p className="text-sm sm:text-base font-black text-tealbrand-700">
             {isProcessing ? 'आरती दीदी सुन रही हैं... (Processing)' : '🎙️ माइक दबाकर बोलिए (Tap to Speak)'}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          <p className="text-xs opacity-65 font-bold max-w-sm">
             हिंदी या अंग्रेजी में कुछ भी बोलिए, दीदी सही अंग्रेजी और उच्चारण सिखाएँगी।
           </p>
         </div>
 
-        {/* Quick Prompts For Practice */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 text-left">
+        <div className="pt-5 border-t-2 border-cream-200 space-y-3">
+          <p className="text-xs font-black uppercase tracking-wider opacity-60 text-left">
             या इनमें से किसी विषय पर बोलकर अभ्यास करें:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -214,13 +202,15 @@ export default function VoiceRoomPage() {
               <button
                 key={i}
                 onClick={() => handleVoiceInput(qp.prompt)}
-                className="min-h-[56px] p-3 rounded-2xl border text-left bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 border-slate-200 dark:border-slate-700 hover:border-emerald-300 transition-all flex flex-col justify-center"
+                className={`min-h-[64px] p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-center ${
+                  highContrast ? 'bg-slate-800 border-white text-white' : qp.bg
+                }`}
               >
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                <span className={`text-xs font-black ${highContrast ? 'text-amber-300' : qp.badge}`}>
                   {qp.title}
                 </span>
-                <span className="text-xs text-slate-700 dark:text-slate-300 truncate mt-0.5">
-                  "{qp.prompt}"
+                <span className="text-xs font-bold opacity-80 truncate mt-1">
+                  &ldquo;{qp.prompt}&rdquo;
                 </span>
               </button>
             ))}
@@ -230,8 +220,8 @@ export default function VoiceRoomPage() {
 
       {/* Conversation History Card */}
       <div className="space-y-4">
-        <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5 px-1">
-          <MessageCircle className="w-4 h-4 text-emerald-600" />
+        <h3 className="text-sm font-black uppercase tracking-wider opacity-70 flex items-center gap-1.5 px-1">
+          <MessageCircle className="w-4 h-4 text-cobalt-500" />
           आज की बातचीत (Voice Transcript):
         </h3>
 
@@ -239,31 +229,31 @@ export default function VoiceRoomPage() {
           {conversation.map((msg, i) => (
             <div
               key={i}
-              className={`p-5 rounded-3xl border-2 space-y-2 transition-all ${
+              className={`p-5 rounded-[28px] border-2 space-y-2 transition-all ${
                 msg.sender === 'user'
-                  ? 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 ml-6 sm:ml-12'
-                  : 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 mr-6 sm:mr-12'
+                  ? 'bg-sunshine-100 border-sunshine-400 ml-6 sm:ml-12 text-ink-900'
+                  : 'bg-white border-lavender-300 mr-6 sm:mr-12 text-ink-900 shadow-card'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="text-xs font-black uppercase tracking-wider opacity-75">
                   {msg.sender === 'user' ? '👤 आपने बोला (You)' : '👩‍🏫 आरती दीदी (Aarti Didi)'}
                 </span>
                 <SpeechPlayer
                   text={msg.english}
                   lang="en-IN"
                   label="आवाज़ सुनें"
-                  className="text-xs py-1 px-3 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700"
+                  className="!text-xs !py-1 !px-3.5 !min-h-[38px]"
                 />
               </div>
 
-              <p className="text-lg font-black text-slate-900 dark:text-white">{msg.english}</p>
+              <p className="text-lg font-black">{msg.english}</p>
               {msg.phoneticHindi && (
-                <p className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs font-mono font-bold text-cobalt-600">
                   उच्चारण: {msg.phoneticHindi}
                 </p>
               )}
-              <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">{msg.hindi}</p>
+              <p className="text-sm opacity-80 font-bold">{msg.hindi}</p>
             </div>
           ))}
         </div>

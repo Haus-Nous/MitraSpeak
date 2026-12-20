@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import {
   BookOpen,
   Sparkles,
@@ -12,12 +11,9 @@ import {
   XCircle,
   HelpCircle,
   Volume2,
-  Mic,
   ArrowRight,
-  RotateCcw,
   ShieldCheck,
   Compass,
-  Star,
   Check,
   Languages,
 } from 'lucide-react';
@@ -35,16 +31,13 @@ import {
 export default function GoldenRulesGrammarPage() {
   const { highContrast } = useAccessibility();
 
-  // Active Rule & Stage
   const [currentRuleIndex, setCurrentRuleIndex] = useState(0);
   const currentRule: GoldenRule = GOLDEN_RULES[currentRuleIndex] || GOLDEN_RULES[0];
   const currentStage =
     GRAMMAR_STAGES.find((s) => s.stageNumber === currentRule.stageNumber) || GRAMMAR_STAGES[0];
 
-  // 3-Pillar Tab: 'rule' (सुनहरा नियम) | 'practice' (अभ्यास) | 'benefit' (बातचीत में फायदा)
   const [activePillar, setActivePillar] = useState<'rule' | 'practice' | 'benefit'>('rule');
 
-  // Avatar state
   const [avatarState, setAvatarState] = useState<AvatarState>('idle');
   const [avatarHindi, setAvatarHindi] = useState(
     'नमस्ते! आइए अंग्रेजी व्याकरण के 22 सुनहरे नियम सीखें, बिल्कुल शुरुआत से!'
@@ -53,7 +46,6 @@ export default function GoldenRulesGrammarPage() {
     'Welcome! Let us master the 22 Golden Rules of English grammar step by step.'
   );
 
-  // Practice state
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const activeQuestion: RulePracticeQuestion =
     currentRule.practiceQuestions[currentQuestionIndex] || currentRule.practiceQuestions[0];
@@ -67,11 +59,9 @@ export default function GoldenRulesGrammarPage() {
   const [completedRules, setCompletedRules] = useState<Record<string, boolean>>({});
   const [totalPoints, setTotalPoints] = useState(640);
 
-  // Auto-advance timer
   const autoAdvanceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isAutoAdvancing, setIsAutoAdvancing] = useState(false);
 
-  // Reset question state when rule changes
   useEffect(() => {
     setCurrentQuestionIndex(0);
     setSelectedAnswer(null);
@@ -85,7 +75,6 @@ export default function GoldenRulesGrammarPage() {
     if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
   }, [currentRuleIndex]);
 
-  // Clean timer on unmount
   useEffect(() => {
     return () => {
       if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
@@ -106,7 +95,6 @@ export default function GoldenRulesGrammarPage() {
     }
   };
 
-  // Practice Evaluation Handler
   const handleEvaluatePractice = async (answerOrSpoken: string, isSpeech: boolean = false) => {
     if (isSpeech) {
       setSpeechTranscript(answerOrSpoken);
@@ -143,7 +131,6 @@ export default function GoldenRulesGrammarPage() {
           setCompletedRules((prev) => ({ ...prev, [currentRule.id]: true }));
           setIsAutoAdvancing(true);
 
-          // Auto-advance to next question or next rule after 2.2s
           autoAdvanceTimerRef.current = setTimeout(() => {
             if (currentQuestionIndex < currentRule.practiceQuestions.length - 1) {
               setCurrentQuestionIndex((prev) => prev + 1);
@@ -153,7 +140,6 @@ export default function GoldenRulesGrammarPage() {
               setIsAutoAdvancing(false);
               setAvatarState('idle');
             } else {
-              // Rule completed! Move to conversational benefit tab
               setActivePillar('benefit');
               setIsAutoAdvancing(false);
               setAvatarState('cheering');
@@ -173,48 +159,47 @@ export default function GoldenRulesGrammarPage() {
 
   return (
     <div
-      className={`min-h-screen py-8 px-4 sm:px-6 lg:px-8 transition-colors ${
-        highContrast ? 'bg-black text-white' : 'bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100'
+      className={`min-h-screen py-2 transition-colors ${
+        highContrast ? 'bg-black text-white' : 'text-ink-900'
       }`}
     >
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Header Breadcrumb & Mission Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        {/* Header Banner */}
+        <div className="p-6 sm:p-8 rounded-[32px] bg-gradient-to-r from-coral-500 via-coral-500 to-sunshine-500 text-white border-2 border-ink-900/15 shadow-tactile-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                Rapidex & Wren-Martin Method
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-3.5 py-1 rounded-full text-xs font-black bg-ink-900 text-sunshine-300 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Rapidex &amp; Wren-Martin Method
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="px-3 py-1 rounded-full text-xs font-black bg-white/25 text-white">
                 Rule {currentRule.number} of {GOLDEN_RULES.length}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <BookOpen className="w-7 h-7 text-emerald-600" />
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight flex items-center gap-2.5">
+              <BookOpen className="w-8 h-8 text-sunshine-300" />
               अंग्रेजी व्याकरण के 22 सुनहरे नियम
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-1">
+            <p className="text-sm sm:text-base text-white/95 font-semibold mt-1">
               5 साल के बच्चे की तरह बिल्कुल बुनियादी से सीखें — हर नियम, उसका रहस्य, अभ्यास, और बातचीत में फायदा!
             </p>
           </div>
 
-          {/* Points & Progress Pill */}
-          <div className="flex items-center gap-3 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div className="p-2 bg-amber-50 dark:bg-amber-950/50 rounded-xl text-amber-600">
+          <div className="flex items-center gap-3 bg-white text-ink-900 px-5 py-3 rounded-[24px] border-2 border-ink-900 shadow-tactile shrink-0">
+            <div className="p-2 bg-sunshine-400 rounded-xl text-ink-900">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">कुल अंक (Points)</p>
-              <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{totalPoints} Pts</p>
+              <p className="text-xs opacity-65 font-black uppercase">कुल अंक (Points)</p>
+              <p className="text-xl font-black text-cobalt-600">{totalPoints} Pts</p>
             </div>
           </div>
         </div>
 
         {/* 6 Stages Stepper Navigation */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
-            <Compass className="w-4 h-4 text-emerald-600" />
+        <div className="bg-white rounded-[28px] p-4 sm:p-5 border-2 border-ink-900/10 shadow-card">
+          <p className="text-xs font-black uppercase tracking-wider opacity-65 mb-3 flex items-center gap-1.5">
+            <Compass className="w-4 h-4 text-tealbrand-500" />
             6 आसान चरण (Learning Stages):
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -234,44 +219,38 @@ export default function GoldenRulesGrammarPage() {
                       setCurrentRuleIndex(firstRuleInStageIndex);
                     }
                   }}
-                  className={`p-3 rounded-2xl text-left border transition-all relative overflow-hidden ${
+                  className={`p-3 rounded-2xl text-left border-2 transition-all relative overflow-hidden ${
                     isCurrentStage
-                      ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 shadow-sm ring-2 ring-emerald-500/20'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'
+                      ? 'border-ink-900 bg-sunshine-100 shadow-tactile'
+                      : 'border-ink-900/10 hover:border-cobalt-400 bg-cream-50'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span
-                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                         isCurrentStage
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                          ? 'bg-ink-900 text-sunshine-300'
+                          : 'bg-lavender-100 text-cobalt-700'
                       }`}
                     >
                       Stage {stg.stageNumber}
                     </span>
-                    {isFullyCompleted && (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    )}
+                    {isFullyCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                   </div>
-                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-                    {stg.titleEnglish}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    {stg.titleHindi}
-                  </p>
+                  <h4 className="text-xs font-black text-ink-900 truncate">{stg.titleEnglish}</h4>
+                  <p className="text-[11px] opacity-70 font-bold truncate mt-0.5">{stg.titleHindi}</p>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Main 2-Column Classroom Layout: Aarti Didi + Rule Learning Deck */}
+        {/* Main 2-Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column (4 cols): Aarti Didi Avatar & Audio Lesson */}
-          <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 sticky top-6">
+          {/* Left Column (4 cols) */}
+          <div className="lg:col-span-4 bg-white rounded-[32px] p-6 border-2 border-ink-900/10 shadow-card space-y-6 lg:sticky lg:top-24">
             <div className="text-center">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-3">
+              <span className="inline-block px-3.5 py-1 rounded-full text-xs font-black bg-tealbrand-100 text-tealbrand-700 mb-3">
                 👩‍🏫 आपकी गुरु: आरती दीदी
               </span>
               <div className="flex justify-center">
@@ -279,36 +258,34 @@ export default function GoldenRulesGrammarPage() {
                   state={avatarState}
                   messageHindi={avatarHindi}
                   messageEnglish={avatarEnglish}
-                  size="large"
+                  size="medium"
                 />
               </div>
             </div>
 
-            {/* Didi's Voice Explanation Player */}
-            <div className="bg-emerald-50/60 dark:bg-emerald-950/30 p-4 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/50 space-y-3">
+            <div className="bg-lavender-100 p-4 rounded-2xl border-2 border-lavender-300 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-                  <Volume2 className="w-4 h-4 text-emerald-600" />
+                <p className="text-xs font-black text-cobalt-700 flex items-center gap-1.5">
+                  <Volume2 className="w-4 h-4" />
                   दीदी की आवाज़ में नियम सुनें:
                 </p>
-                <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] uppercase font-black text-white bg-cobalt-500 px-2.5 py-0.5 rounded-full">
                   Indian Audio
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 italic">
-                "{currentRule.aartiDidiAudioSpeech}"
+              <p className="text-xs text-ink-900/80 font-semibold italic">
+                &ldquo;{currentRule.aartiDidiAudioSpeech}&rdquo;
               </p>
               <SpeechPlayer
                 text={currentRule.aartiDidiAudioSpeech}
                 lang="hi-IN"
                 label="नियम सुनें (Listen Rule)"
-                className="w-full justify-center bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                className="w-full justify-center"
               />
             </div>
 
-            {/* Rule Selector Thumbnails for Current Stage */}
-            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div className="space-y-2 pt-2 border-t-2 border-cream-200">
+              <p className="text-xs font-black opacity-65">
                 इस चरण के सुनहरे नियम ({currentStage.ruleIds.length}):
               </p>
               <div className="space-y-1.5">
@@ -325,19 +302,19 @@ export default function GoldenRulesGrammarPage() {
                         const idx = GOLDEN_RULES.findIndex((r) => r.id === ruleObj.id);
                         if (idx !== -1) setCurrentRuleIndex(idx);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs transition-all ${
+                      className={`!min-h-[44px] w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-left text-xs transition-all border-2 ${
                         isSelected
-                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-bold shadow-sm'
-                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'bg-ink-900 text-white border-ink-900 font-black shadow-sm'
+                          : 'bg-cream-50 text-ink-900 border-transparent hover:bg-sunshine-100 font-bold'
                       }`}
                     >
                       <span className="truncate pr-2">
                         #{ruleObj.number}. {ruleObj.titleEnglish}
                       </span>
                       {isDone ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                       ) : (
-                        <span className="text-[10px] opacity-60 shrink-0">Rule {ruleObj.number}</span>
+                        <span className="text-[10px] opacity-65 shrink-0">Rule {ruleObj.number}</span>
                       )}
                     </button>
                   );
@@ -346,42 +323,39 @@ export default function GoldenRulesGrammarPage() {
             </div>
           </div>
 
-          {/* Right Column (8 cols): 3 Pillars (Rule Details, Practice, Benefit) */}
+          {/* Right Column (8 cols) */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Rule Title Card & Reference Tag */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="bg-white rounded-[32px] p-6 border-2 border-ink-900/10 shadow-card space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
+                  <span className="w-9 h-9 rounded-full bg-sunshine-400 text-ink-900 border-2 border-ink-900 font-black text-sm flex items-center justify-center">
                     {currentRule.number}
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {currentRule.stageName} • Rule {currentRule.number}
+                  <span className="text-xs font-black uppercase tracking-wider opacity-65">
+                    {currentRule.stageName} &bull; Rule {currentRule.number}
                   </span>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+                <span className="px-3.5 py-1 rounded-full text-xs font-black bg-lavender-100 text-cobalt-700 border border-lavender-300 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-cobalt-600" />
                   संदर्भ: {currentRule.referenceBook}
                 </span>
               </div>
 
               <div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                  {currentRule.titleEnglish}
-                </h2>
-                <p className="text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400 mt-1">
+                <h2 className="text-2xl sm:text-3xl font-black">{currentRule.titleEnglish}</h2>
+                <p className="text-base sm:text-lg font-extrabold text-tealbrand-700 mt-1">
                   {currentRule.titleHindi}
                 </p>
               </div>
 
-              {/* 3 Pillars Tabs */}
-              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pt-3">
+              {/* 3 Pillars Pill Tabs */}
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t-2 border-cream-200">
                 <button
                   onClick={() => setActivePillar('rule')}
-                  className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                  className={`!min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-black transition-all flex items-center gap-2 border-2 ${
                     activePillar === 'rule'
-                      ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-ink-900 text-white border-ink-900 shadow-tactile'
+                      : 'bg-cream-50 text-ink-900/70 border-transparent hover:bg-cream-200'
                   }`}
                 >
                   <BookOpen className="w-4 h-4" />
@@ -389,10 +363,10 @@ export default function GoldenRulesGrammarPage() {
                 </button>
                 <button
                   onClick={() => setActivePillar('practice')}
-                  className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                  className={`!min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-black transition-all flex items-center gap-2 border-2 ${
                     activePillar === 'practice'
-                      ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-cobalt-500 text-white border-cobalt-600 shadow-tactile'
+                      : 'bg-cream-50 text-ink-900/70 border-transparent hover:bg-cream-200'
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
@@ -400,10 +374,10 @@ export default function GoldenRulesGrammarPage() {
                 </button>
                 <button
                   onClick={() => setActivePillar('benefit')}
-                  className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                  className={`!min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-black transition-all flex items-center gap-2 border-2 ${
                     activePillar === 'benefit'
-                      ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-tealbrand-500 text-white border-tealbrand-600 shadow-tactile'
+                      : 'bg-cream-50 text-ink-900/70 border-transparent hover:bg-cream-200'
                   }`}
                 >
                   <Languages className="w-4 h-4" />
@@ -412,84 +386,77 @@ export default function GoldenRulesGrammarPage() {
               </div>
             </div>
 
-            {/* TAB 1: THE GOLDEN RULE (5-year-old explanation, visual formula, wrong vs right) */}
+            {/* TAB 1: THE RULE */}
             {activePillar === 'rule' && (
               <div className="space-y-6">
-                {/* 5-Year-Old Explanation Card */}
-                <div className="bg-amber-50/70 dark:bg-amber-950/20 rounded-3xl p-6 border border-amber-200/80 dark:border-amber-800/40 space-y-3">
-                  <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-black text-sm">
+                <div className="bg-sunshine-100 rounded-[28px] p-6 border-2 border-sunshine-400 space-y-3">
+                  <div className="flex items-center gap-2 text-ink-900 font-black text-sm">
                     <span className="text-xl">🧸</span> 5 साल के बच्चे की तरह समझें:
                   </div>
-                  <p className="text-base text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+                  <p className="text-base font-bold leading-relaxed">
                     {currentRule.childAnalogyHindi}
                   </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 pt-2 border-t border-amber-200/60 dark:border-amber-800/40">
-                    <strong className="text-amber-900 dark:text-amber-300">नियम का सार:</strong>{' '}
-                    {currentRule.explanationHindi}
+                  <p className="text-sm font-semibold pt-2 border-t-2 border-sunshine-300">
+                    <strong>नियम का सार:</strong> {currentRule.explanationHindi}
                   </p>
                 </div>
 
-                {/* Visual Formula Card */}
-                <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl p-6 shadow-md space-y-3">
+                <div className="bg-ink-900 text-white rounded-[28px] p-6 shadow-tactile-lg space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-xs font-black uppercase tracking-wider text-sunshine-300 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4" />
                       Rapidex जादुई फॉर्मूला (Magic Formula)
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">Formula #{currentRule.number}</span>
+                    <span className="text-xs text-white/60 font-mono">Formula #{currentRule.number}</span>
                   </div>
-                  <div className="bg-black/40 p-4 rounded-2xl border border-white/10 font-mono text-base sm:text-lg text-amber-300 font-bold overflow-x-auto">
+                  <div className="bg-white/10 p-4 rounded-2xl border border-white/15 font-mono text-base sm:text-lg text-sunshine-300 font-black overflow-x-auto">
                     {currentRule.visualFormula}
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-300 font-sans">
+                  <p className="text-xs sm:text-sm text-white/85 font-semibold">
                     💡 <strong>हिंदी में सूत्र:</strong> {currentRule.visualFormulaHindi}
                   </p>
                 </div>
 
-                {/* Wrong vs Right Comparison Trap Box */}
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <HelpCircle className="w-4 h-4 text-rose-500" />
+                <div className="bg-white rounded-[28px] p-6 border-2 border-ink-900/10 shadow-card space-y-4">
+                  <h3 className="text-sm font-black uppercase tracking-wider opacity-70 flex items-center gap-1.5">
+                    <HelpCircle className="w-4 h-4 text-coral-500" />
                     गलत आदत से बचें (Common Indian Mistake vs Correct English):
                   </h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Wrong Box */}
-                    <div className="bg-rose-50 dark:bg-rose-950/30 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/60 space-y-2">
-                      <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-xs uppercase tracking-wide">
+                    <div className="bg-blush-100 p-4 rounded-2xl border-2 border-coral-300 space-y-2">
+                      <div className="flex items-center gap-2 text-coral-600 font-black text-xs uppercase">
                         <XCircle className="w-4 h-4" /> ❌ ऐसे कभी मत बोलिए:
                       </div>
-                      <p className="text-base font-bold text-rose-950 dark:text-rose-200 line-through">
-                        "{currentRule.wrongExample}"
+                      <p className="text-base font-black text-ink-900 line-through">
+                        &ldquo;{currentRule.wrongExample}&rdquo;
                       </p>
-                      <p className="text-xs text-rose-800 dark:text-rose-300 mt-1">
+                      <p className="text-xs font-bold opacity-85 mt-1">
                         <strong>गलती की वजह:</strong> {currentRule.whyWrongHindi}
                       </p>
                     </div>
 
-                    {/* Correct Box */}
-                    <div className="bg-emerald-50 dark:bg-emerald-950/30 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 space-y-2">
-                      <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wide">
+                    <div className="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-400 space-y-2">
+                      <div className="flex items-center gap-2 text-emerald-700 font-black text-xs uppercase">
                         <CheckCircle2 className="w-4 h-4" /> ✅ हमेशा ऐसे बोलिए:
                       </div>
-                      <p className="text-base font-bold text-emerald-950 dark:text-emerald-200">
-                        "{currentRule.correctExample}"
+                      <p className="text-base font-black text-ink-900">
+                        &ldquo;{currentRule.correctExample}&rdquo;
                       </p>
                       <SpeechPlayer
                         text={currentRule.correctExample}
                         lang="en-IN"
                         label="सही उच्चारण सुनें"
-                        className="text-xs py-1 px-3 bg-emerald-600 text-white rounded-lg mt-1"
+                        className="!text-xs !py-1.5 !px-3.5 !min-h-[38px] mt-1"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Proceed to Practice Button */}
                 <div className="flex justify-end">
                   <button
                     onClick={() => setActivePillar('practice')}
-                    className="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-sm shadow-md flex items-center gap-2 transition-all"
+                    className="px-7 py-3.5 bg-cobalt-500 hover:bg-cobalt-600 text-white rounded-full font-black text-sm shadow-tactile flex items-center gap-2 transition-all"
                   >
                     नियम समझ आ गया? अब अभ्यास करें <ArrowRight className="w-4 h-4" />
                   </button>
@@ -497,32 +464,28 @@ export default function GoldenRulesGrammarPage() {
               </div>
             )}
 
-            {/* TAB 2: INTERACTIVE PRACTICE (Voice speech recognition & Tap MCQ with Instant Auto-Advance) */}
+            {/* TAB 2: PRACTICE */}
             {activePillar === 'practice' && (
-              <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+              <div className="bg-white rounded-[32px] p-6 sm:p-8 border-2 border-ink-900/10 shadow-card space-y-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-xs font-black opacity-65 uppercase tracking-wider">
                     Question {currentQuestionIndex + 1} of {currentRule.practiceQuestions.length}
                   </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                  <span className="px-3.5 py-1 rounded-full text-xs font-black bg-sunshine-300 text-ink-900">
                     +25 Fluency Points
                   </span>
                 </div>
 
-                {/* Question Prompt */}
                 <div className="space-y-2">
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-                    {activeQuestion.questionPrompt}
-                  </h3>
-                  <p className="text-sm sm:text-base font-medium text-emerald-700 dark:text-emerald-400">
+                  <h3 className="text-lg sm:text-xl font-black">{activeQuestion.questionPrompt}</h3>
+                  <p className="text-sm sm:text-base font-bold text-tealbrand-700">
                     {activeQuestion.questionHindi}
                   </p>
                 </div>
 
-                {/* Speech Option if type is speech_translation */}
                 {activeQuestion.type === 'speech_translation' && (
-                  <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-6 rounded-3xl border border-emerald-200/70 dark:border-emerald-800/40 text-center space-y-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                  <div className="bg-tealbrand-50 p-6 rounded-[24px] border-2 border-tealbrand-200 text-center space-y-4">
+                    <p className="text-xs font-black uppercase tracking-wider text-tealbrand-700">
                       🎙️ सीधा बोलकर जवाब दीजिए (Voice First):
                     </p>
                     <div className="flex justify-center">
@@ -533,17 +496,16 @@ export default function GoldenRulesGrammarPage() {
                       />
                     </div>
                     {speechTranscript && (
-                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        आपने बोला: <span className="font-bold text-emerald-600">"{speechTranscript}"</span>
+                      <p className="text-sm font-bold">
+                        आपने बोला: <span className="font-black text-cobalt-600">&ldquo;{speechTranscript}&rdquo;</span>
                       </p>
                     )}
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs opacity-70 font-bold">
                       💡 या नीचे दिए गए विकल्पों में से सही उत्तर पर टैप करें:
                     </p>
                   </div>
                 )}
 
-                {/* MCQ Options List */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {activeQuestion.options.map((opt, i) => {
                     const isSelected = selectedAnswer === opt;
@@ -555,14 +517,14 @@ export default function GoldenRulesGrammarPage() {
                       <button
                         key={i}
                         onClick={() => handleEvaluatePractice(opt, false)}
-                        className={`p-4 rounded-2xl text-left border text-sm sm:text-base font-bold transition-all flex items-center justify-between ${
+                        className={`p-4 rounded-2xl text-left border-2 text-sm sm:text-base font-black transition-all flex items-center justify-between ${
                           isSelected
                             ? evaluationResult?.isCorrect
-                              ? 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'
-                              : 'bg-rose-50 border-rose-500 text-rose-900 dark:bg-rose-950 dark:text-rose-200'
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
+                              : 'bg-blush-100 border-coral-500 text-coral-600'
                             : isCorrectChoice
-                            ? 'bg-emerald-50/50 border-emerald-400 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300'
-                            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-800 dark:text-slate-200'
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                            : 'bg-cream-50 border-ink-900/15 hover:bg-sunshine-100 text-ink-900'
                         }`}
                       >
                         <span>{opt}</span>
@@ -570,20 +532,19 @@ export default function GoldenRulesGrammarPage() {
                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                         )}
                         {isSelected && !evaluationResult?.isCorrect && (
-                          <XCircle className="w-5 h-5 text-rose-600" />
+                          <XCircle className="w-5 h-5 text-coral-500" />
                         )}
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Instant Feedback Banner & Auto-Advance Notice */}
                 {evaluationResult && (
                   <div
-                    className={`p-5 rounded-2xl border space-y-2 animate-in fade-in ${
+                    className={`p-5 rounded-2xl border-2 space-y-2 animate-fadeIn ${
                       evaluationResult.isCorrect
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
-                        : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800'
+                        ? 'bg-emerald-50 border-emerald-400'
+                        : 'bg-sunshine-100 border-sunshine-400'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -591,95 +552,89 @@ export default function GoldenRulesGrammarPage() {
                         {evaluationResult.isCorrect ? (
                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                         ) : (
-                          <HelpCircle className="w-5 h-5 text-amber-600" />
+                          <HelpCircle className="w-5 h-5 text-coral-600" />
                         )}
-                        <span className="font-black text-sm text-slate-900 dark:text-white">
+                        <span className="font-black text-sm">
                           {evaluationResult.isCorrect ? 'शाबाश! सही उत्तर' : 'दीदी का सुझाव'}
                         </span>
                       </div>
                       {isAutoAdvancing && (
-                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 animate-pulse">
+                        <span className="text-xs font-black text-cobalt-600 animate-pulse">
                           अगले कदम पर जा रहे हैं... ⏩
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-slate-700 dark:text-slate-300">
-                      {evaluationResult.feedbackHindi}
-                    </p>
+                    <p className="text-sm font-bold">{evaluationResult.feedbackHindi}</p>
                   </div>
                 )}
               </div>
             )}
 
-            {/* TAB 3: CONVERSATIONAL BENEFIT (Real-world dialogue & Daily English Application) */}
+            {/* TAB 3: CONVERSATIONAL BENEFIT */}
             {activePillar === 'benefit' && (
               <div className="space-y-6">
-                {/* Why It Matters In Life Banner */}
-                <div className="bg-gradient-to-r from-emerald-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-3">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-emerald-200">
+                <div className="bg-tealbrand-500 text-white rounded-[28px] p-6 sm:p-8 shadow-tactile-lg space-y-3">
+                  <span className="px-3.5 py-1 rounded-full text-xs font-black bg-sunshine-400 text-ink-900">
                     🌍 वास्तविक जीवन में प्रयोग: {currentRule.conversationalBenefit.situationTitleHindi}
                   </span>
                   <h3 className="text-xl sm:text-2xl font-black">
                     {currentRule.conversationalBenefit.situationTitle}
                   </h3>
-                  <p className="text-sm sm:text-base text-emerald-100 leading-relaxed">
+                  <p className="text-sm sm:text-base text-white/95 font-semibold leading-relaxed">
                     {currentRule.conversationalBenefit.whyItMattersHindi}
                   </p>
                 </div>
 
-                {/* Practical Dialogue Snippet Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                      <Languages className="w-4 h-4 text-emerald-600" />
+                <div className="bg-white rounded-[28px] p-6 border-2 border-ink-900/10 shadow-card space-y-4">
+                  <div className="flex items-center justify-between border-b-2 border-cream-200 pb-3">
+                    <p className="text-xs font-black uppercase tracking-wider opacity-65 flex items-center gap-1.5">
+                      <Languages className="w-4 h-4 text-cobalt-500" />
                       इस नियम से जुड़ी असली बातचीत (Real Dialogue):
                     </p>
-                    <span className="text-xs text-emerald-600 font-bold">Listen & Repeat</span>
+                    <span className="text-xs text-tealbrand-700 font-black">Listen &amp; Repeat</span>
                   </div>
 
                   <div className="space-y-4">
                     {currentRule.conversationalBenefit.dialogueSnippet.map((turn, i) => (
                       <div
                         key={i}
-                        className={`p-4 rounded-2xl border space-y-1.5 ${
+                        className={`p-4 rounded-2xl border-2 space-y-1.5 ${
                           turn.speaker === 'You'
-                            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 ml-4'
-                            : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 mr-4'
+                            ? 'bg-sunshine-100 border-sunshine-400 ml-4'
+                            : 'bg-lavender-100 border-lavender-300 mr-4'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-slate-700 dark:text-slate-300">
+                          <span className="text-xs font-black">
                             {turn.speakerHindi} ({turn.speaker})
                           </span>
                           <SpeechPlayer
                             text={turn.text}
                             lang="en-IN"
                             label="आवाज़ सुनें"
-                            className="text-xs py-1 px-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-white rounded-lg"
+                            className="!text-xs !py-1 !px-3 !min-h-[36px]"
                           />
                         </div>
-                        <p className="text-base font-bold text-slate-900 dark:text-white">{turn.text}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        <p className="text-base font-black">{turn.text}</p>
+                        <p className="text-xs opacity-70 font-mono font-bold">
                           उच्चारण: {turn.phoneticHindi}
                         </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300">{turn.hindi}</p>
+                        <p className="text-xs opacity-85 font-semibold">{turn.hindi}</p>
                       </div>
                     ))}
                   </div>
 
-                  {/* Practical Daily Tip */}
-                  <div className="bg-amber-50 dark:bg-amber-950/20 p-4 rounded-2xl border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200">
+                  <div className="bg-blush-100 p-4 rounded-2xl border-2 border-blush-200 text-xs font-bold">
                     💡 <strong>आज का व्यावहारिक सुझाव:</strong>{' '}
                     {currentRule.conversationalBenefit.practicalTipHindi}
                   </div>
                 </div>
 
-                {/* Bottom Navigation to Next Rule */}
                 <div className="flex items-center justify-between pt-2">
                   <button
                     onClick={handlePrevRule}
                     disabled={currentRuleIndex === 0}
-                    className="px-5 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-bold disabled:opacity-30 flex items-center gap-1.5"
+                    className="px-5 py-3 rounded-full bg-white border-2 border-ink-900/15 text-xs font-black disabled:opacity-30 flex items-center gap-1.5"
                   >
                     <ChevronLeft className="w-4 h-4" /> पिछला नियम
                   </button>
@@ -687,7 +642,7 @@ export default function GoldenRulesGrammarPage() {
                   <button
                     onClick={handleNextRule}
                     disabled={currentRuleIndex === GOLDEN_RULES.length - 1}
-                    className="px-6 py-3.5 bg-slate-900 dark:bg-white dark:text-slate-950 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-2"
+                    className="px-6 py-3.5 bg-ink-900 text-white rounded-full text-xs sm:text-sm font-black shadow-tactile flex items-center gap-2 hover:bg-cobalt-600"
                   >
                     अगला सुनहरा नियम (#{currentRule.number + 1}) <ChevronRight className="w-4 h-4" />
                   </button>

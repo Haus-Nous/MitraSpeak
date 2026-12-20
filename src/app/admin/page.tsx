@@ -3,9 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  BarChart3,
   Users,
-  ShieldAlert,
   CheckCircle,
   MessageCircle,
   History,
@@ -63,17 +61,17 @@ export default function AdminDashboardPage() {
 
   if (unauthorized) {
     return (
-      <div className="max-w-md mx-auto my-16 text-center space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+      <div className="max-w-md mx-auto my-12 p-8 rounded-[32px] border-2 border-ink-900 bg-blush-100 text-center space-y-6 shadow-tactile-lg">
+        <div className="w-16 h-16 rounded-2xl bg-coral-500 text-white mx-auto flex items-center justify-center border-2 border-ink-900">
           <Lock className="w-8 h-8" />
         </div>
         <h2 className="text-3xl font-black">Admin Access Required</h2>
-        <p className="text-slate-500 text-base">
+        <p className="opacity-75 font-bold text-base">
           You must be signed in with an Administrator account (e.g. Aarti Didi) to view platform telemetry and audit logs.
         </p>
         <Link
           href="/login?role=admin"
-          className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-emerald-600 text-white font-bold text-lg"
+          className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-cobalt-500 text-white font-black text-lg border-2 border-ink-900 shadow-tactile"
         >
           <span>Sign In as Admin</span>
           <ArrowRight className="w-5 h-5" />
@@ -85,8 +83,8 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="py-20 text-center">
-        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-base font-bold">Loading BoloEnglish AI telemetry & audit stream...</p>
+        <div className="w-12 h-12 border-4 border-cobalt-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-base font-black">Loading BoloEnglish AI telemetry &amp; audit stream...</p>
       </div>
     );
   }
@@ -102,19 +100,16 @@ export default function AdminDashboardPage() {
   });
 
   return (
-    <div className="space-y-10 py-2 max-w-6xl mx-auto px-4 sm:px-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-8 py-2 max-w-6xl mx-auto">
+      <div className="p-6 sm:p-8 rounded-[32px] bg-ink-900 text-white border-2 border-ink-900 shadow-tactile-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs uppercase font-bold tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              BoloEnglish AI • Mentor & Admin Center
-            </span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight mt-1">
-            Platform Telemetry & Audit Stream
+          <span className="px-3.5 py-1 rounded-full text-xs uppercase font-black tracking-wider bg-sunshine-400 text-ink-900">
+            BoloEnglish AI &bull; Mentor &amp; Admin Center
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight mt-2">
+            Platform Telemetry &amp; Audit Stream
           </h1>
-          <p className="text-base text-slate-500 font-medium">
+          <p className="text-base text-white/80 font-semibold">
             Real-time monitoring of learner conversation sessions, clarity scores, and security logs.
           </p>
         </div>
@@ -122,7 +117,7 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={fetchData}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sunshine-400 text-ink-900 text-sm font-black hover:bg-sunshine-300 transition-colors shrink-0"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Refresh Data</span>
@@ -131,92 +126,76 @@ export default function AdminDashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div
-          className={`p-6 rounded-2xl border-2 ${
-            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
-          }`}
-        >
+        <div className="p-6 rounded-[28px] border-2 bg-sunshine-100 border-sunshine-400 shadow-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase font-bold text-slate-500">Learners</span>
-            <Users className="w-5 h-5 text-emerald-500" />
+            <span className="text-xs uppercase font-black opacity-65">Learners</span>
+            <Users className="w-5 h-5 text-coral-600" />
           </div>
           <div className="text-3xl font-black">{analytics?.totalLearners || 1}</div>
-          <p className="text-xs text-slate-500 mt-1">Active family learner accounts</p>
+          <p className="text-xs opacity-70 font-bold mt-1">Active family learner accounts</p>
         </div>
 
-        <div
-          className={`p-6 rounded-2xl border-2 ${
-            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
-          }`}
-        >
+        <div className="p-6 rounded-[28px] border-2 bg-tealbrand-50 border-tealbrand-200 shadow-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase font-bold text-slate-500">Speech Clarity Score</span>
-            <CheckCircle className="w-5 h-5 text-emerald-500" />
+            <span className="text-xs uppercase font-black opacity-65">Speech Clarity Score</span>
+            <CheckCircle className="w-5 h-5 text-tealbrand-600" />
           </div>
           <div className="text-3xl font-black">{analytics?.platformAccuracy || 92}%</div>
-          <p className="text-xs text-slate-500 mt-1">Average user response clarity</p>
+          <p className="text-xs opacity-70 font-bold mt-1">Average user response clarity</p>
         </div>
 
-        <div
-          className={`p-6 rounded-2xl border-2 ${
-            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
-          }`}
-        >
+        <div className="p-6 rounded-[28px] border-2 bg-lavender-100 border-lavender-300 shadow-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase font-bold text-slate-500">Speaking Sessions</span>
-            <MessageCircle className="w-5 h-5 text-teal-500" />
+            <span className="text-xs uppercase font-black opacity-65">Speaking Sessions</span>
+            <MessageCircle className="w-5 h-5 text-cobalt-600" />
           </div>
           <div className="text-3xl font-black">{analytics?.totalSessions || 5}</div>
-          <p className="text-xs text-slate-500 mt-1">Across 5 Indian scenarios</p>
+          <p className="text-xs opacity-70 font-bold mt-1">Across 5 Indian scenarios</p>
         </div>
 
-        <div
-          className={`p-6 rounded-2xl border-2 ${
-            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
-          }`}
-        >
+        <div className="p-6 rounded-[28px] border-2 bg-blush-100 border-coral-300 shadow-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase font-bold text-slate-500">Saved Vocabulary</span>
-            <BookMarked className="w-5 h-5 text-indigo-500" />
+            <span className="text-xs uppercase font-black opacity-65">Saved Vocabulary</span>
+            <BookMarked className="w-5 h-5 text-coral-500" />
           </div>
           <div className="text-3xl font-black">{analytics?.totalVocabulary || 12}</div>
-          <p className="text-xs text-slate-500 mt-1">Bookmarked words in शब्दकोश</p>
+          <p className="text-xs opacity-70 font-bold mt-1">Bookmarked words in शब्दकोश</p>
         </div>
       </div>
 
-      {/* Scenario Activity Breakdown */}
       {analytics?.topScenarios && analytics.topScenarios.length > 0 && (
         <section
-          className={`p-6 sm:p-8 rounded-3xl border-2 space-y-6 ${
-            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
+          className={`p-6 sm:p-8 rounded-[32px] border-2 space-y-6 ${
+            highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-ink-900/15 shadow-card'
           }`}
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold">Scenario Engagement Breakdown</h2>
-              <p className="text-sm text-slate-500">
+              <h2 className="text-2xl font-black">Scenario Engagement Breakdown</h2>
+              <p className="text-sm opacity-70 font-bold">
                 Frequency of learner practice sessions across everyday Indian scenarios.
               </p>
             </div>
-            <Sparkles className="w-6 h-6 text-emerald-500" />
+            <Sparkles className="w-6 h-6 text-sunshine-500" />
           </div>
 
           <div className="space-y-4">
             {analytics.topScenarios.map((sc: any, idx: number) => {
               const maxCount = Math.max(1, ...analytics.topScenarios.map((s: any) => s.sessionCount));
               const percentage = Math.round((sc.sessionCount / maxCount) * 100);
+              const barColors = ['bg-tealbrand-500', 'bg-cobalt-500', 'bg-coral-500', 'bg-sunshine-400', 'bg-emerald-500'];
 
               return (
                 <div key={idx} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-sm font-semibold">
+                  <div className="flex items-center justify-between text-sm font-black">
                     <span>
-                      {sc.title} &bull; <span className="text-emerald-600">{sc.titleHindi}</span>
+                      {sc.title} &bull; <span className="text-tealbrand-700">{sc.titleHindi}</span>
                     </span>
                     <span className="font-mono text-xs opacity-75">{sc.sessionCount} sessions</span>
                   </div>
-                  <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-full h-3.5 rounded-full bg-cream-200 overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500 bg-emerald-500"
+                      className={`h-full rounded-full transition-all duration-500 ${barColors[idx % barColors.length]}`}
                       style={{ width: `${Math.max(15, percentage)}%` }}
                     />
                   </div>
@@ -227,31 +206,30 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* Real-Time Audit Log Table */}
       <section
-        className={`p-6 sm:p-8 rounded-3xl border-2 space-y-6 ${
-          highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-slate-200 shadow-sm'
+        className={`p-6 sm:p-8 rounded-[32px] border-2 space-y-6 ${
+          highContrast ? 'bg-slate-900 border-emerald-400 text-white' : 'bg-white border-ink-900/15 shadow-card'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <History className="w-5 h-5 text-emerald-500" />
-              <h2 className="text-2xl font-bold">Audit Log Stream</h2>
+              <History className="w-5 h-5 text-cobalt-500" />
+              <h2 className="text-2xl font-black">Audit Log Stream</h2>
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm opacity-70 font-bold">
               Immutable logging of authentication events, chat messages, and admin activities.
             </p>
           </div>
 
           <div className="relative min-w-[260px]">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 opacity-50" />
             <input
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Search audit trail..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border font-medium text-sm bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border-2 font-bold text-sm bg-cream-50 border-ink-900/15"
             />
           </div>
         </div>
@@ -259,7 +237,7 @@ export default function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm" aria-label="Audit Log Table">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 font-bold uppercase text-xs text-slate-500">
+              <tr className="border-b-2 border-cream-200 font-black uppercase text-xs opacity-65">
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Resource</th>
@@ -267,34 +245,28 @@ export default function AdminDashboardPage() {
                 <th className="py-3 px-4">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+            <tbody className="divide-y divide-cream-200 font-semibold">
               {filteredLogs.map((log) => {
                 const isAlert =
                   log.action.includes('FAILED') || log.action.includes('SECURITY');
 
                 return (
-                  <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <tr key={log.id} className="hover:bg-cream-50">
                     <td className="py-3.5 px-4">
                       <span
-                        className={`inline-block px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-mono font-black ${
                           isAlert
-                            ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
-                            : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            ? 'bg-blush-100 text-coral-600'
+                            : 'bg-tealbrand-50 text-tealbrand-700'
                         }`}
                       >
                         {log.action}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs">
-                      {log.user?.email || 'Anonymous'}
-                    </td>
-                    <td className="py-3.5 px-4 uppercase text-xs tracking-wider opacity-75">
-                      {log.resource}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-xs opacity-75">
-                      {log.ipAddress || '127.0.0.1'}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-400">
+                    <td className="py-3.5 px-4 font-mono text-xs">{log.user?.email || 'Anonymous'}</td>
+                    <td className="py-3.5 px-4 uppercase text-xs tracking-wider opacity-75">{log.resource}</td>
+                    <td className="py-3.5 px-4 font-mono text-xs opacity-75">{log.ipAddress || '127.0.0.1'}</td>
+                    <td className="py-3.5 px-4 text-xs opacity-60">
                       {new Date(log.timestamp).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
