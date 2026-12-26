@@ -11,6 +11,7 @@ import {
   Layers,
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import { GOLDEN_RULES, GRAMMAR_STAGES } from '@/lib/golden-rules-curriculum';
 
@@ -39,6 +40,7 @@ export default function RulesListPage() {
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
+      <SectionSubNav section="learn" />
       {/* Vibrant Header Banner */}
       <div
         className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${

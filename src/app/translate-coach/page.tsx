@@ -28,6 +28,7 @@ import {
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
 import SpeechPlayer from '@/components/SpeechPlayer';
 import LevelSelector from '@/components/LevelSelector';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import { ORAL_CHALLENGES, OralChallenge } from '@/lib/translate-engine';
 import { REPEAT_DRILLS, evaluateRepeatAttempt } from '@/lib/learning-hub';
@@ -258,6 +259,7 @@ export default function TranslateCoachPage() {
 
   return (
     <div className="space-y-8 py-2 max-w-4xl mx-auto">
+      <SectionSubNav section="speak" />
       {/* Vibrant Header Banner */}
       <div
         className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${

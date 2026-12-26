@@ -16,9 +16,10 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import LevelSelector from '@/components/LevelSelector';
-import { CardWaveOverlay } from '@/components/PlayfulIllustrations';
+import { Pushpin } from '@/components/PlayfulIllustrations';
 import { getTierBadge, ProficiencyTier } from '@/lib/curriculum';
 
 const ICON_MAP: Record<string, any> = {
@@ -31,11 +32,11 @@ const ICON_MAP: Record<string, any> = {
 };
 
 const CARD_THEMES = [
-  { bg: 'bg-sunshine-100 border-sunshine-400', icon: 'bg-sunshine-400 text-ink-900', wave: 'rgba(247, 183, 51, 0.25)' },
-  { bg: 'bg-emerald-50 border-emerald-300', icon: 'bg-emerald-500 text-white', wave: 'rgba(16, 185, 129, 0.16)' },
-  { bg: 'bg-blush-100 border-coral-300', icon: 'bg-coral-500 text-white', wave: 'rgba(255, 107, 87, 0.16)' },
-  { bg: 'bg-lavender-100 border-lavender-300', icon: 'bg-cobalt-500 text-white', wave: 'rgba(67, 97, 238, 0.14)' },
-  { bg: 'bg-tealbrand-50 border-tealbrand-200', icon: 'bg-tealbrand-500 text-white', wave: 'rgba(0, 168, 181, 0.16)' },
+  { bg: 'bg-sunshine-50 border-ink-900', icon: 'bg-sunshine-400 text-ink-900', pin: 'red' as const, tilt: 'md:-rotate-1' },
+  { bg: 'bg-emerald-50 border-ink-900', icon: 'bg-emerald-500 text-white', pin: 'blue' as const, tilt: 'md:rotate-1' },
+  { bg: 'bg-blush-100 border-ink-900', icon: 'bg-coral-500 text-white', pin: 'yellow' as const, tilt: 'md:-rotate-1' },
+  { bg: 'bg-lavender-50 border-ink-900', icon: 'bg-cobalt-500 text-white', pin: 'green' as const, tilt: 'md:rotate-1' },
+  { bg: 'bg-tealbrand-50 border-ink-900', icon: 'bg-tealbrand-500 text-white', pin: 'red' as const, tilt: 'md:-rotate-1' },
 ];
 
 const FALLBACK_SCENARIOS = [
@@ -144,13 +145,16 @@ export default function ScenariosPage() {
   });
 
   return (
-    <div className="space-y-9 py-2 max-w-6xl mx-auto">
+    <div className="space-y-7 py-2 max-w-6xl mx-auto">
+      {/* Section Sub-Navigation: 5 Everyday Scenarios + My Word Notebook */}
+      <SectionSubNav section="scenarios" />
+
       {/* Header Banner */}
       <div
-        className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${
+        className={`p-6 sm:p-8 rounded-[32px] border-[3px] transition-all ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-white'
-            : 'bg-tealbrand-500 text-white border-ink-900/15 shadow-tactile-lg'
+            : 'bg-chalkboard-wall text-white border-ink-900 shadow-tactile-lg'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -160,7 +164,7 @@ export default function ScenariosPage() {
               <span>दैनिक जीवन की 5 बातचीत &bull; 5 Everyday Situations</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Speaking Scenarios &bull; बोलचाल के विषय
+              Explore Everyday Scenarios &bull; बोलचाल के विषय
             </h1>
             <p className="text-lg sm:text-xl text-white/95 font-semibold max-w-2xl">
               बिना किसी डर या झिझक के अपनी गति से अंग्रेजी बोलिए। आरती दीदी हर कदम पर आपका मार्गदर्शन करेंगी।
@@ -190,94 +194,105 @@ export default function ScenariosPage() {
         />
       </div>
 
-      {/* Scenarios Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-        {filteredScenarios.map((sc, index) => {
-          const IconComp = ICON_MAP[sc.icon] || MessageCircle;
-          const targetUrl = `/scenarios/${sc.slug || sc.id}`;
-          const tier = getTierBadge(sc.difficulty || 'BEGINNER');
-          const theme = CARD_THEMES[index % CARD_THEMES.length];
+      {/* Framed Classroom Corkboard Grid */}
+      <div
+        className={`p-5 sm:p-8 rounded-[36px] border-[8px] shadow-tactile-lg ${
+          highContrast
+            ? 'bg-slate-950 border-amber-400'
+            : 'bg-corkboard border-wood-200 ring-4 ring-ink-900'
+        }`}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {filteredScenarios.map((sc, index) => {
+            const IconComp = ICON_MAP[sc.icon] || MessageCircle;
+            const targetUrl = `/scenarios/${sc.slug || sc.id}`;
+            const tier = getTierBadge(sc.difficulty || 'BEGINNER');
+            const theme = CARD_THEMES[index % CARD_THEMES.length];
 
-          return (
-            <div
-              key={sc.id || sc.slug}
-              className={`relative overflow-hidden rounded-[32px] border-2 p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 ${
-                highContrast
-                  ? 'bg-black border-white text-white hover:border-emerald-400'
-                  : `${theme.bg} shadow-card text-ink-900`
-              }`}
-            >
-              {!highContrast && <CardWaveOverlay color={theme.wave} />}
-              <div className="space-y-4 relative z-10">
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${
-                      highContrast ? 'bg-emerald-400 text-black' : theme.icon
+            return (
+              <div
+                key={sc.id || sc.slug}
+                className={`relative rounded-[24px] border-[3px] p-6 pt-8 flex flex-col justify-between transition-all duration-200 hover:rotate-0 hover:-translate-y-1 ${
+                  theme.tilt
+                } ${
+                  highContrast
+                    ? 'bg-black border-white text-white hover:border-emerald-400'
+                    : `${theme.bg} shadow-polaroid text-ink-900`
+                }`}
+              >
+                <Pushpin color={theme.pin} className="absolute -top-3.5 left-1/2 -translate-x-1/2" />
+
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border-2 border-ink-900 shadow-sm ${
+                        highContrast ? 'bg-emerald-400 text-black' : theme.icon
+                      }`}
+                    >
+                      <IconComp className="w-8 h-8" />
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap justify-end">
+                      <span className={`text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${tier.classes}`}>
+                        {tier.label}
+                      </span>
+                      <span className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white text-ink-900 border border-ink-900/20">
+                        Topic {index + 1}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-2xl font-black leading-snug">{sc.title}</h2>
+                    <p className="text-lg font-extrabold text-chalkboard-800 mt-1">{sc.titleHindi}</p>
+                  </div>
+
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/90 border border-ink-900/15">
+                    <User className="w-4 h-4 text-cobalt-600" />
+                    <span>
+                      Partner: <strong>{sc.characterName}</strong> ({sc.characterNameHindi})
+                    </span>
+                  </div>
+
+                  <p className="text-base opacity-85 font-semibold leading-relaxed">{sc.description}</p>
+                  <p className="text-sm opacity-70 font-medium italic">&ldquo;{sc.descriptionHindi}&rdquo;</p>
+
+                  {sc.starterAudioText && (
+                    <div className="p-4 rounded-2xl border-2 border-ink-900/15 bg-white/90 text-sm space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-black flex items-center gap-1.5 text-xs uppercase tracking-wide text-chalkboard-800">
+                          <Volume2 className="w-4 h-4" />
+                          Starter Question &bull; शुरुआत
+                        </span>
+                        <SpeechPlayer
+                          text={sc.starterAudioText}
+                          label="Play Audio"
+                          className="!py-1 !px-3 !text-xs !min-h-[36px]"
+                        />
+                      </div>
+                      <p className="font-bold">&ldquo;{sc.starterAudioText}&rdquo;</p>
+                      <p className="text-xs opacity-65 font-semibold">{sc.starterAudioHindi}</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-6 mt-4 border-t-2 border-ink-900/10">
+                  <Link
+                    href={targetUrl}
+                    className={`w-full py-4 px-6 rounded-full font-black text-lg min-h-[56px] flex items-center justify-center gap-3 transition-all border-2 border-ink-900 ${
+                      highContrast
+                        ? 'bg-emerald-400 text-black hover:bg-emerald-300 border-white'
+                        : 'bg-ink-900 text-sunshine-300 hover:bg-cobalt-600 hover:text-white shadow-tactile'
                     }`}
                   >
-                    <IconComp className="w-8 h-8" />
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap justify-end">
-                    <span className={`text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${tier.classes}`}>
-                      {tier.label}
-                    </span>
-                    <span className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white text-ink-900 border border-ink-900/10">
-                      Topic {index + 1}
-                    </span>
-                  </div>
+                    <MessageCircle className="w-6 h-6" />
+                    <span>Start Conversation &bull; बातचीत शुरू करें</span>
+                    <ArrowRight className="w-5 h-5 ml-auto" />
+                  </Link>
                 </div>
-
-                <div>
-                  <h2 className="text-2xl font-black leading-snug">{sc.title}</h2>
-                  <p className="text-lg font-extrabold opacity-80 mt-1">{sc.titleHindi}</p>
-                </div>
-
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/85 border border-ink-900/10">
-                  <User className="w-4 h-4 text-cobalt-600" />
-                  <span>
-                    Partner: <strong>{sc.characterName}</strong> ({sc.characterNameHindi})
-                  </span>
-                </div>
-
-                <p className="text-base opacity-85 font-semibold leading-relaxed">{sc.description}</p>
-                <p className="text-sm opacity-70 font-medium italic">&ldquo;{sc.descriptionHindi}&rdquo;</p>
-
-                {sc.starterAudioText && (
-                  <div className="p-4 rounded-2xl border-2 border-ink-900/10 bg-white/90 text-sm space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-black flex items-center gap-1.5 text-xs uppercase tracking-wide text-tealbrand-700">
-                        <Volume2 className="w-4 h-4" />
-                        Starter Question &bull; शुरुआत
-                      </span>
-                      <SpeechPlayer
-                        text={sc.starterAudioText}
-                        label="Play Audio"
-                        className="!py-1 !px-3 !text-xs !min-h-[36px]"
-                      />
-                    </div>
-                    <p className="font-bold">&ldquo;{sc.starterAudioText}&rdquo;</p>
-                    <p className="text-xs opacity-65 font-semibold">{sc.starterAudioHindi}</p>
-                  </div>
-                )}
               </div>
-
-              <div className="pt-6 mt-4 border-t-2 border-ink-900/10 relative z-10">
-                <Link
-                  href={targetUrl}
-                  className={`w-full py-4 px-6 rounded-full font-black text-lg min-h-[56px] flex items-center justify-center gap-3 transition-all ${
-                    highContrast
-                      ? 'bg-emerald-400 text-black hover:bg-emerald-300 border-2 border-white'
-                      : 'bg-ink-900 text-white hover:bg-cobalt-600 shadow-tactile'
-                  }`}
-                >
-                  <MessageCircle className="w-6 h-6 text-sunshine-400" />
-                  <span>Start Conversation &bull; बातचीत शुरू करें</span>
-                  <ArrowRight className="w-5 h-5 ml-auto" />
-                </Link>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

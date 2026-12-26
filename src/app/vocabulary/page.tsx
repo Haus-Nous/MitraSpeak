@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
 import LevelSelector from '@/components/LevelSelector';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import { ProficiencyTier, TierBadge } from '@/lib/curriculum';
 
@@ -191,6 +192,7 @@ export default function VocabularyPage() {
 
   return (
     <div className="space-y-8 py-2 max-w-5xl mx-auto">
+      <SectionSubNav section="scenarios" />
       {/* Top Banner */}
       <div
         className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${

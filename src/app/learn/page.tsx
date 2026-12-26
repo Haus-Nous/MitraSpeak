@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import LevelSelector from '@/components/LevelSelector';
 import { getTierBadge, ProficiencyTier } from '@/lib/curriculum';
@@ -147,6 +148,7 @@ export default function LearnHubPage() {
 
   return (
     <div className="space-y-8 py-2 max-w-5xl mx-auto">
+      <SectionSubNav section="learn" />
       {/* Top Header */}
       <div
         className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${

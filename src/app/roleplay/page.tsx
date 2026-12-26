@@ -14,6 +14,7 @@ import {
 import AudioWaveform from '@/components/AudioWaveform';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
 import SpeechPlayer from '@/components/SpeechPlayer';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 
 interface DialogueMessage {
@@ -148,6 +149,7 @@ export default function RoleplaySimulatorPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 py-2">
+      <SectionSubNav section="speak" />
       <div className="p-6 sm:p-8 rounded-[32px] bg-cobalt-500 text-white border-2 border-ink-900/15 shadow-tactile-lg space-y-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sunshine-400 text-ink-900">
           <Sparkles className="w-4 h-4" />

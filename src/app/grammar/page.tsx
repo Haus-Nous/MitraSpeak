@@ -20,6 +20,7 @@ import {
 import AartiDidiAvatar, { AvatarState } from '@/components/AartiDidiAvatar';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
 import SpeechPlayer from '@/components/SpeechPlayer';
+import SectionSubNav from '@/components/SectionSubNav';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import {
   GOLDEN_RULES,
@@ -164,6 +165,7 @@ export default function GoldenRulesGrammarPage() {
       }`}
     >
       <div className="max-w-6xl mx-auto space-y-8">
+        <SectionSubNav section="learn" />
         {/* Header Banner */}
         <div className="p-6 sm:p-8 rounded-[32px] bg-gradient-to-r from-coral-500 via-coral-500 to-sunshine-500 text-white border-2 border-ink-900/15 shadow-tactile-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>

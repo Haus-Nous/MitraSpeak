@@ -3,10 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 31, 25, 28;
-  --canvas-cream: #FBF7F0;
-  --canvas-warm: #F5EDE0;
-  --ink-dark: #1F191C;
+  --foreground-rgb: 35, 27, 21;
+  --canvas-cream: #FDF6E9;
+  --canvas-warm: #F6E8D0;
+  --ink-dark: #231B15;
+  --chalkboard: #1F4B39;
+  --cork: #CE824E;
   --sunshine: #FFCA3A;
   --cobalt: #4361EE;
   --lavender: #EAE6FF;
@@ -17,12 +19,12 @@
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: radial-gradient(circle at 12% 8%, rgba(255, 202, 58, 0.12) 0%, transparent 36%),
-    radial-gradient(circle at 88% 15%, rgba(0, 168, 181, 0.10) 0%, transparent 38%),
-    radial-gradient(circle at 80% 85%, rgba(67, 97, 238, 0.08) 0%, transparent 40%),
+  background: radial-gradient(circle at 10% 8%, rgba(255, 202, 58, 0.14) 0%, transparent 34%),
+    radial-gradient(circle at 90% 12%, rgba(31, 75, 57, 0.08) 0%, transparent 36%),
+    radial-gradient(circle at 82% 85%, rgba(206, 130, 78, 0.10) 0%, transparent 40%),
     var(--canvas-cream);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  font-size: 1.125rem; /* 18px base typography for seniors & adult learners */
+  font-size: 1.125rem;
   line-height: 1.6;
 }
 
@@ -34,14 +36,14 @@ a.action-btn,
   touch-action: manipulation;
 }
 
-/* Bilingual subtitle helper for muted Hindi guidance directly under English text */
+/* Bilingual subtitle helper */
 .bilingual-sub {
   font-size: 0.875rem;
   line-height: 1.4;
   opacity: 0.85;
 }
 
-/* Accessible focus styling for seniors & keyboard navigation */
+/* Accessible focus styling */
 *:focus-visible {
   outline: 3px solid #4361EE;
   outline-offset: 3px;
@@ -68,7 +70,43 @@ a.action-btn,
   perspective: 1000px;
 }
 
-/* Signature Template Diagonal-Stripe Patterns (for Progress Bars & Dot Grids) */
+/* Classroom Chalkboard Surface (Inspired by Screenshot 3) */
+.bg-chalkboard-wall {
+  background-color: #1F4B39;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.07) 0%, transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(22, 56, 42, 0.35) 0%, rgba(31, 75, 57, 0) 100%);
+}
+
+/* Classroom Corkboard Surface (Inspired by Screenshot 1) */
+.bg-corkboard {
+  background-color: #C97E4B;
+  background-image:
+    radial-gradient(rgba(120, 62, 24, 0.22) 1px, transparent 1px),
+    radial-gradient(rgba(255, 226, 194, 0.25) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* Ruled School Notebook Paper (Inspired by Screenshots 2, 4, 5) */
+.bg-notebook-paper {
+  background-color: #FFFDF8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(67, 97, 238, 0.11) 31px,
+    rgba(67, 97, 238, 0.11) 32px
+  );
+}
+
+/* Warm Classroom Wood Desk Texture */
+.bg-classroom-desk {
+  background: linear-gradient(180deg, #E2B684 0%, #CFA06D 100%);
+}
+
+/* Diagonal-Stripe Patterns */
 .bg-stripe-lavender {
   background-color: #EAE6FF;
   background-image: repeating-linear-gradient(
@@ -91,35 +129,13 @@ a.action-btn,
   );
 }
 
-.bg-stripe-teal {
-  background-color: #DDF7F9;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(0, 168, 181, 0.35),
-    rgba(0, 168, 181, 0.35) 3px,
-    transparent 3px,
-    transparent 7px
-  );
-}
-
-.bg-stripe-sunshine {
-  background-color: #FFF4CC;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(245, 158, 11, 0.35),
-    rgba(245, 158, 11, 0.35) 3px,
-    transparent 3px,
-    transparent 7px
-  );
-}
-
-/* Subtle playful animations */
+/* Subtle animations */
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
@@ -143,7 +159,6 @@ a.action-btn,
   animation: fadeIn 0.25s ease-out forwards;
 }
 
-/* Hide scrollbars cleanly for horizontal pill rails */
 .no-scrollbar::-webkit-scrollbar,
 .scrollbar-none::-webkit-scrollbar {
   display: none;

@@ -11,14 +11,31 @@ const config: Config = {
     extend: {
       colors: {
         cream: {
-          50: "#FDFBF7",
-          100: "#FBF7F0",
-          200: "#F5EDE0",
-          300: "#EAE0CF",
+          50: "#FFFDF8",
+          100: "#FDF6E9",
+          200: "#F6E8D0",
+          300: "#EAD4B2",
+        },
+        chalkboard: {
+          700: "#285E48",
+          800: "#1F4B39",
+          900: "#16382A",
+        },
+        cork: {
+          300: "#DF9C6C",
+          400: "#CE824E",
+          500: "#B86B38",
+          600: "#995326",
+        },
+        wood: {
+          200: "#F2DEC2",
+          300: "#E4C090",
+          400: "#C9935B",
+          600: "#8F5E34",
         },
         ink: {
-          900: "#1F191C",
-          950: "#121012",
+          900: "#231B15",
+          950: "#140F0B",
         },
         sunshine: {
           50: "#FFFBEB",
@@ -26,7 +43,7 @@ const config: Config = {
           200: "#FDE68A",
           300: "#FFD859",
           400: "#FFCA3A",
-          500: "#F7B733",
+          500: "#F59E0B",
           600: "#D97706",
         },
         cobalt: {
@@ -115,10 +132,11 @@ const config: Config = {
         "senior-2xl": "2.25rem",
       },
       boxShadow: {
-        tactile: "0 4px 0 0 rgba(31, 25, 28, 0.14)",
-        "tactile-lg": "0 6px 0 0 rgba(31, 25, 28, 0.16)",
-        "tactile-dark": "0 4px 0 0 #1F191C",
-        card: "0 10px 30px -10px rgba(31, 25, 28, 0.08)",
+        tactile: "0 4px 0 0 rgba(35, 27, 21, 0.18)",
+        "tactile-lg": "0 6px 0 0 rgba(35, 27, 21, 0.22)",
+        "tactile-dark": "0 4px 0 0 #231B15",
+        card: "0 10px 28px -8px rgba(35, 27, 21, 0.12)",
+        polaroid: "0 8px 20px -4px rgba(35, 27, 21, 0.25)",
       },
       minHeight: {
         touch: "48px",

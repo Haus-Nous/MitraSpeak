@@ -1,29 +1,135 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   MessageCircle,
   Mic,
   ArrowRight,
-  CheckCircle2,
   Sparkles,
-  BookMarked,
   HeartPulse,
   ShoppingBasket,
   Coffee,
   Users,
   Send,
-  ShieldCheck,
-  Languages,
+  BookOpen,
+  Flame,
+  Award,
+  CheckCircle2,
+  Calendar,
+  Volume2,
+  LayoutDashboard,
 } from 'lucide-react';
 import SpeechPlayer from '@/components/SpeechPlayer';
-import AartiDidiAvatar from '@/components/AartiDidiAvatar';
-import { CardWaveOverlay, StudyBuddyDoodle, CelebrationCrownBadge } from '@/components/PlayfulIllustrations';
+import AartiDidiAvatar, { AvatarState } from '@/components/AartiDidiAvatar';
+import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
+import {
+  Pushpin,
+  MaskingTape,
+  BinderRings,
+  ClassroomDeskBanner,
+  StudyBuddyDoodle,
+} from '@/components/PlayfulIllustrations';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 
 export default function HomePage() {
   const { highContrast } = useAccessibility();
+
+  // Live user & progress summary for Learning Progress binder
+  const [userName, setUserName] = useState<string>('Shanti Devi');
+  const [streakCount, setStreakCount] = useState<number>(7);
+  const [totalPoints, setTotalPoints] = useState<number>(640);
+  const [level, setLevel] = useState<number>(4);
+  const [todayMinutes, setTodayMinutes] = useState<number>(12);
+
+  // Hero Voice Classroom live state
+  const [avatarState, setAvatarState] = useState<AvatarState>('speaking');
+  const [heroHindiMsg, setHeroHindiMsg] = useState(
+    'नमस्ते जी! मेरी कक्षा में आपका स्वागत है। बस नीचे माइक दबाकर एक वाक्य बोलिए — हम साथ मिलकर सीखेंगे!'
+  );
+  const [heroEnglishMsg, setHeroEnglishMsg] = useState(
+    'Namaste! Welcome to my classroom. Just tap the mic below and say a sentence — let us learn together!'
+  );
+  const [voiceReply, setVoiceReply] = useState<{
+    spoken: string;
+    idealEnglish: string;
+    adviceHindi: string;
+  } | null>(null);
+  const [isCheckingVoice, setIsCheckingVoice] = useState(false);
+
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+    const savedUser =
+      typeof window !== 'undefined' && localStorage.getItem('user')
+        ? JSON.parse(localStorage.getItem('user')!)
+        : null;
+    if (savedUser?.name) setUserName(savedUser.name);
+
+    fetch('/api/progress', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.stats) {
+          if (data.stats.userName) setUserName(data.stats.userName);
+          if (typeof data.stats.streakCount === 'number') setStreakCount(data.stats.streakCount);
+          if (typeof data.stats.totalPoints === 'number') setTotalPoints(data.stats.totalPoints);
+          if (typeof data.stats.level === 'number') setLevel(data.stats.level);
+          if (typeof data.stats.todayMinutesSpent === 'number') {
+            setTodayMinutes(data.stats.todayMinutesSpent);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleHeroVoice = async (transcript: string) => {
+    if (!transcript.trim()) return;
+    setAvatarState('listening');
+    setIsCheckingVoice(true);
+
+    try {
+      const res = await fetch('/api/translate-coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify',
+          hindiText: transcript,
+          userAttempt: transcript,
+          targetEnglish: transcript,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.verification) {
+        const ver = data.verification;
+        setAvatarState('cheering');
+        setHeroHindiMsg(ver.encouragingMessageHindi || 'शाबाश! बहुत सुंदर प्रयास!');
+        setHeroEnglishMsg(ver.correctSentence || transcript);
+        setVoiceReply({
+          spoken: transcript,
+          idealEnglish: ver.correctSentence || transcript,
+          adviceHindi: ver.encouragingMessageHindi || 'बहुत अच्छा बोला आपने!',
+        });
+      } else {
+        setAvatarState('cheering');
+        setHeroHindiMsg(`शाबाश! आपने बोला: "${transcript}"। चलिए इसे मेरे साथ दोहराएँ!`);
+        setVoiceReply({
+          spoken: transcript,
+          idealEnglish: transcript,
+          adviceHindi: 'बहुत सुंदर प्रयास! रोज़ बोलने से झिझक दूर होती है।',
+        });
+      }
+    } catch {
+      setAvatarState('speaking');
+      setVoiceReply({
+        spoken: transcript,
+        idealEnglish: transcript,
+        adviceHindi: 'बहुत अच्छा! अब हम अगले वाक्य का अभ्यास कर सकते हैं।',
+      });
+    } finally {
+      setIsCheckingVoice(false);
+    }
+  };
 
   const scenarios = [
     {
@@ -32,11 +138,11 @@ export default function HomePage() {
       slug: 'sabzi-mandi',
       icon: ShoppingBasket,
       tag: 'दैनिक जीवन',
-      desc: 'Ask for fresh tomatoes, check prices per kilo, and get extra coriander without hesitation.',
-      cardBg: 'bg-sunshine-100 border-sunshine-400',
+      pinColor: 'red' as const,
+      tilt: 'md:-rotate-1',
+      cardBg: 'bg-sunshine-50 border-emerald-700',
       iconBg: 'bg-sunshine-400 text-ink-900',
-      tagBg: 'bg-white text-ink-900',
-      waveColor: 'rgba(247, 183, 51, 0.25)',
+      desc: 'Ask for fresh tomatoes, check prices per kilo, and get extra coriander.',
     },
     {
       title: 'Visiting the Doctor at Clinic',
@@ -44,11 +150,11 @@ export default function HomePage() {
       slug: 'clinic-visit',
       icon: HeartPulse,
       tag: 'स्वास्थ्य',
-      desc: 'Explain headache, fever, blood pressure, and dosage instructions in clear simple English.',
-      cardBg: 'bg-blush-100 border-coral-300',
+      pinColor: 'blue' as const,
+      tilt: 'md:rotate-1',
+      cardBg: 'bg-blush-100 border-coral-500',
       iconBg: 'bg-coral-500 text-white',
-      tagBg: 'bg-white text-coral-600',
-      waveColor: 'rgba(255, 107, 87, 0.16)',
+      desc: 'Explain headache, fever, blood pressure, and dosage calmly in English.',
     },
     {
       title: 'Polite WhatsApp to Relatives',
@@ -56,11 +162,11 @@ export default function HomePage() {
       slug: 'whatsapp-relatives',
       icon: Send,
       tag: 'सामाजिक',
-      desc: 'Send warm wedding, birthday, and festival wishes on family WhatsApp groups confidently.',
-      cardBg: 'bg-lavender-100 border-lavender-300',
+      pinColor: 'yellow' as const,
+      tilt: 'md:-rotate-1',
+      cardBg: 'bg-lavender-50 border-cobalt-500',
       iconBg: 'bg-cobalt-500 text-white',
-      tagBg: 'bg-white text-cobalt-700',
-      waveColor: 'rgba(67, 97, 238, 0.14)',
+      desc: 'Send warm wedding, birthday, and festival wishes on family WhatsApp groups.',
     },
     {
       title: 'Cafe & Airport Gate Directions',
@@ -68,11 +174,11 @@ export default function HomePage() {
       slug: 'cafe-airport',
       icon: Coffee,
       tag: 'यात्रा और कैफे',
-      desc: 'Order ginger tea or coffee with less sugar, and ask for boarding gates at the airport.',
-      cardBg: 'bg-tealbrand-50 border-tealbrand-200',
+      pinColor: 'green' as const,
+      tilt: 'md:rotate-1',
+      cardBg: 'bg-tealbrand-50 border-tealbrand-600',
       iconBg: 'bg-tealbrand-500 text-white',
-      tagBg: 'bg-white text-tealbrand-700',
-      waveColor: 'rgba(0, 168, 181, 0.16)',
+      desc: 'Order ginger tea with less sugar and ask for boarding gates at the airport.',
     },
     {
       title: 'Chatting with Grandchildren',
@@ -80,481 +186,535 @@ export default function HomePage() {
       slug: 'family-chat',
       icon: Users,
       tag: 'परिवार',
-      desc: 'Bond with English-speaking kids about school, homework, drawing, and bedtime stories.',
-      cardBg: 'bg-emerald-50 border-emerald-300',
-      iconBg: 'bg-emerald-500 text-white',
-      tagBg: 'bg-white text-emerald-800',
-      waveColor: 'rgba(16, 185, 129, 0.16)',
+      pinColor: 'red' as const,
+      tilt: 'md:-rotate-1',
+      cardBg: 'bg-cream-50 border-chalkboard-700',
+      iconBg: 'bg-chalkboard-800 text-sunshine-300',
+      desc: 'Bond with English-speaking kids about school, homework, and bedtime stories.',
     },
   ];
 
+  const scheduleSteps = [
+    { time: 'STEP 1', label: 'Aarti Didi Welcome', hindi: 'दीदी का स्वागत', href: '#classroom-welcome', active: true },
+    { time: 'STEP 2', label: 'Practise Speaking', hindi: 'आवाज़ से अभ्यास', href: '/voice', active: false },
+    { time: 'STEP 3', label: 'Continue Learning', hindi: 'कक्षा & 22 नियम', href: '/classroom', active: false },
+    { time: 'STEP 4', label: 'Everyday Scenarios', hindi: 'सब्जी मंडी & क्लिनिक', href: '/scenarios', active: false },
+    { time: 'STEP 5', label: 'Progress Binder', hindi: 'प्रगति पुस्तिका', href: '/dashboard', active: false },
+  ];
+
+  const weekDots = [
+    { day: 'M', filled: 4 },
+    { day: 'T', filled: 3 },
+    { day: 'W', filled: 3 },
+    { day: 'T', filled: 4 },
+    { day: 'F', filled: 5, today: true },
+    { day: 'S', filled: streakCount >= 6 ? 3 : 1 },
+    { day: 'S', filled: streakCount >= 7 ? 2 : 0 },
+  ];
+
   return (
-    <div className="space-y-14 py-2 max-w-6xl mx-auto">
-      {/* Vibrant Color-Blocked Hero Section (Templates 3 & 4) */}
+    <div className="space-y-12 py-2 max-w-6xl mx-auto">
+      {/* ================================================================= */}
+      {/* 1. ACTUAL CLASSROOM WELCOME + VOICE HERO SECTION                  */}
+      {/* ================================================================= */}
       <section
-        className={`relative overflow-hidden rounded-[36px] border-2 p-6 sm:p-10 lg:p-12 ${
-          highContrast
-            ? 'bg-slate-900 border-amber-400 text-white'
-            : 'bg-tealbrand-500 text-white border-ink-900/15 shadow-tactile-lg'
+        id="classroom-welcome"
+        className={`rounded-[36px] border-[3px] overflow-hidden shadow-tactile-lg ${
+          highContrast ? 'bg-slate-950 border-amber-400' : 'bg-cream-100 border-ink-900'
         }`}
       >
-        {/* Decorative floating stars & corner sun (Template 4) */}
-        {!highContrast && (
-          <>
-            <div className="absolute -top-14 -right-14 w-48 h-48 rounded-full bg-sunshine-400/90 pointer-events-none" />
-            <div className="absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-cobalt-500/35 pointer-events-none" />
-            <span className="absolute top-8 right-44 text-white/80 text-3xl select-none pointer-events-none hidden md:block">★</span>
-            <span className="absolute bottom-10 right-16 text-sunshine-300 text-2xl select-none pointer-events-none hidden md:block">✦</span>
-          </>
-        )}
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Classroom Planner Sidebar (Inspired by Screenshots 2 & 3) */}
+          <aside
+            className={`lg:col-span-4 p-5 sm:p-6 border-b-[3px] lg:border-b-0 lg:border-r-[3px] flex flex-col justify-between ${
+              highContrast
+                ? 'bg-slate-900 border-amber-400 text-white'
+                : 'bg-notebook-paper border-ink-900 text-ink-900'
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b-2 border-coral-300 pb-3">
+                <div>
+                  <span className="text-[11px] font-black uppercase tracking-widest text-coral-600">
+                    TODAY&apos;S CLASSROOM
+                  </span>
+                  <h2 className="text-2xl font-black tracking-tight">आज की कक्षा</h2>
+                </div>
+                <div className="px-3 py-1.5 rounded-xl bg-sunshine-400 border-2 border-ink-900 text-center shadow-sm">
+                  <div className="text-base font-black leading-none">{streakCount}</div>
+                  <div className="text-[9px] font-black uppercase">Day Streak</div>
+                </div>
+              </div>
 
-        <div className="relative z-10 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm sm:text-base font-black bg-sunshine-400 text-ink-900 border-2 border-ink-900/15 shadow-tactile">
-            <Sparkles className="w-4 h-4 text-coral-600" />
-            <span>भारतीय परिवारों और माताओं के लिए • Indian Family English Studio</span>
-          </div>
+              <div className="space-y-2">
+                {scheduleSteps.map((step, idx) => (
+                  <Link
+                    key={idx}
+                    href={step.href}
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 transition-all ${
+                      step.active
+                        ? 'bg-sunshine-200 border-ink-900 shadow-sm'
+                        : 'bg-white/80 border-ink-900/10 hover:bg-sunshine-100 hover:border-ink-900/30'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          step.active ? 'bg-coral-500 text-white' : 'bg-cream-200 text-ink-900/70'
+                        }`}
+                      >
+                        {step.time}
+                      </span>
+                      <div>
+                        <div className="text-sm font-black leading-tight">{step.label}</div>
+                        <div className="text-[11px] font-bold opacity-70">{step.hindi}</div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 opacity-60 shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            </div>
 
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight">
-            Speak English Without Fear. <br />
-            <span className={highContrast ? 'text-amber-400' : 'text-sunshine-300'}>
-              बिना किसी झिझक के अंग्रेजी बोलिए।
-            </span>
-          </h1>
+            {/* Continue Learning CTA right inside Classroom Planner */}
+            <div className="pt-5 mt-5 border-t-2 border-ink-900/10 space-y-2.5">
+              <Link
+                href="/classroom"
+                className="w-full py-3.5 px-5 rounded-full bg-sunshine-400 hover:bg-sunshine-300 text-ink-900 font-black text-base border-2 border-ink-900 shadow-tactile flex items-center justify-center gap-2 transition-all active:translate-y-0.5"
+              >
+                <BookOpen className="w-5 h-5" />
+                <span>Continue Learning &bull; आगे सीखें</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <div className="grid grid-cols-2 gap-2 text-center">
+                <Link
+                  href="/grammar"
+                  className="py-2 px-3 rounded-xl bg-white border-2 border-ink-900/15 text-xs font-black hover:bg-lavender-100"
+                >
+                  📖 22 Golden Rules
+                </Link>
+                <Link
+                  href="/learn"
+                  className="py-2 px-3 rounded-xl bg-white border-2 border-ink-900/15 text-xs font-black hover:bg-blush-100"
+                >
+                  ✨ Idioms Hub
+                </Link>
+              </div>
+            </div>
+          </aside>
 
-          <p className="text-lg sm:text-2xl text-white/95 max-w-3xl mx-auto leading-relaxed font-semibold">
-            सब्जी मंडी, डॉक्टर क्लिनिक, रिश्तेदारों के व्हाट्सएप ग्रुप और बच्चों से अंग्रेजी में खुलकर बात करें।
-            आरती दीदी हर वाक्य को प्यार से सुधारेंगी — कोई परीक्षा नहीं, कोई तनाव नहीं।
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
-            <Link
-              href="/classroom"
-              className={`px-7 py-4 rounded-full font-black text-lg sm:text-xl min-h-[58px] flex items-center gap-3 transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
-                highContrast
-                  ? 'bg-amber-400 text-black border-2 border-white'
-                  : 'bg-sunshine-400 text-ink-900 hover:bg-sunshine-300 border-2 border-ink-900 shadow-tactile-lg'
+          {/* Right Classroom Stage: Chalkboard + Aarti Didi Welcome + HERO VOICE CONSOLE */}
+          <div className="lg:col-span-8 flex flex-col justify-between">
+            {/* Green Classroom Chalkboard */}
+            <div
+              className={`p-6 sm:p-8 flex-1 relative ${
+                highContrast ? 'bg-slate-950 text-white' : 'bg-chalkboard-wall text-white'
               }`}
             >
-              <Sparkles className="w-6 h-6 text-coral-600" />
-              <span>दीदी की कक्षा • Classroom (Level 0)</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
+              {/* Chalkboard Top Label & Board Writing */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-dashed border-white/25">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 text-sunshine-300 text-xs font-black tracking-wide">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>AARTI DIDI&apos;S CLASSROOM &bull; आरती दीदी की कक्षा</span>
+                </div>
+                <div className="font-mono text-xs sm:text-sm text-sunshine-200 bg-black/25 px-3.5 py-1.5 rounded-xl border border-white/15">
+                  Chalk Note: [Subject] + [Verb] + [Object] ✏️
+                </div>
+              </div>
 
-            <Link
-              href="/scenarios"
-              className={`px-7 py-4 rounded-full font-black text-lg sm:text-xl min-h-[58px] flex items-center gap-3 transition-all hover:-translate-y-0.5 ${
-                highContrast
-                  ? 'bg-emerald-400 text-black border-2 border-white'
-                  : 'bg-ink-900 text-white hover:bg-cobalt-600 shadow-tactile-lg border-2 border-ink-900'
+              {/* Aarti Didi Welcome + Speech Bubble */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="md:col-span-5 flex flex-col items-center">
+                  <AartiDidiAvatar
+                    state={avatarState}
+                    size="medium"
+                    showSpeechBubble={false}
+                  />
+                </div>
+
+                <div className="md:col-span-7 space-y-4">
+                  {/* Classroom Speech Bubble (Inspired by Screenshot 3) */}
+                  <div className="p-5 rounded-[24px] bg-cream-50 text-ink-900 border-[3px] border-ink-900 shadow-tactile relative">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sunshine-400 text-ink-900">
+                        👩‍🏫 नमस्ते {userName} जी!
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <SpeechPlayer
+                          text={heroHindiMsg}
+                          label="हिंदी"
+                          lang="hi-IN"
+                          femaleVoice={true}
+                          className="!py-1 !px-3 !text-xs !min-h-[36px] !bg-chalkboard-800"
+                        />
+                        <SpeechPlayer
+                          text={heroEnglishMsg}
+                          label="English"
+                          lang="en-IN"
+                          femaleVoice={true}
+                          className="!py-1 !px-3 !text-xs !min-h-[36px] !bg-cobalt-500"
+                        />
+                      </div>
+                    </div>
+
+                    <p className="text-base sm:text-lg font-black leading-snug">
+                      &ldquo;{heroHindiMsg}&rdquo;
+                    </p>
+                    <p className="text-xs sm:text-sm font-semibold opacity-70 italic mt-1">
+                      {heroEnglishMsg}
+                    </p>
+                  </div>
+
+                  {/* Chalkboard Quick Speak Prompts */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-black text-sunshine-300 uppercase">Try saying:</span>
+                    {[
+                      'I am learning English today.',
+                      'Bhaiya, how much for tomatoes?',
+                    ].map((phrase, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleHeroVoice(phrase)}
+                        className="!min-h-[36px] px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition-colors"
+                      >
+                        &ldquo;{phrase}&rdquo;
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Wooden Chalk Ledge */}
+            <ClassroomDeskBanner />
+
+            {/* HERO VOICE DESK CONSOLE — Making Voice the Hero of the Product */}
+            <div
+              className={`p-5 sm:p-6 ${
+                highContrast ? 'bg-slate-900 text-white' : 'bg-cream-50 text-ink-900'
               }`}
             >
-              <MessageCircle className="w-6 h-6 text-sunshine-400" />
-              <span>बातचीत शुरू करें • Start Speaking</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
+              <div className="p-5 rounded-[26px] border-2 border-ink-900 bg-gradient-to-r from-coral-50 via-sunshine-50 to-tealbrand-50 shadow-tactile flex flex-col md:flex-row items-center justify-between gap-5">
+                <div className="space-y-1.5 text-center md:text-left flex-1">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-coral-500 text-white text-xs font-black">
+                    <Mic className="w-3.5 h-3.5" />
+                    <span>VOICE-FIRST STUDIO &bull; बोलकर सीखें</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black">
+                    {isCheckingVoice
+                      ? 'आरती दीदी सुन रही हैं...'
+                      : 'माइक दबाएँ और अभी अंग्रेजी या हिंदी में बोलें!'}
+                  </h3>
+                  <p className="text-sm font-bold opacity-75">
+                    Tap the big mic right here on your desk — no typing, no exam, instant warm guidance from Didi.
+                  </p>
 
-            <Link
-              href="/translate-coach"
-              className="px-6 py-4 rounded-full font-black text-lg min-h-[58px] flex items-center gap-2 transition-all bg-white text-ink-900 hover:bg-cream-100 border-2 border-ink-900/15 shadow-tactile"
-            >
-              <Languages className="w-5 h-5 text-cobalt-500" />
-              <span>अनुवाद &amp; गलतियाँ</span>
-            </Link>
+                  {voiceReply && (
+                    <div className="mt-3 p-3.5 rounded-2xl bg-white border-2 border-emerald-500 text-left space-y-1 animate-fadeIn">
+                      <div className="text-xs font-black text-emerald-700">
+                        ✅ आपने बोला: &ldquo;{voiceReply.spoken}&rdquo;
+                      </div>
+                      <div className="text-sm font-black text-ink-900">
+                        Ideal English: &ldquo;{voiceReply.idealEnglish}&rdquo;
+                      </div>
+                      <div className="text-xs font-bold opacity-80">{voiceReply.adviceHindi}</div>
+                    </div>
+                  )}
+                </div>
 
-            <Link
-              href="/learn"
-              className="px-6 py-4 rounded-full font-black text-lg min-h-[58px] flex items-center gap-2 transition-all bg-lavender-100 text-cobalt-700 hover:bg-lavender-200 border-2 border-lavender-300 shadow-tactile"
-            >
-              <Sparkles className="w-5 h-5 text-cobalt-500" />
-              <span>मुहावरे &amp; व्याकरण</span>
-            </Link>
-
-            <Link
-              href="/vocabulary"
-              className="px-6 py-4 rounded-full font-black text-lg min-h-[58px] flex items-center gap-2 transition-all bg-blush-100 text-ink-900 hover:bg-blush-200 border-2 border-coral-300 shadow-tactile"
-            >
-              <BookMarked className="w-5 h-5 text-coral-500" />
-              <span>शब्दकोश</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Aarti Didi Welcome Studio Card */}
-      <section
-        className={`p-6 sm:p-9 rounded-[32px] border-2 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden ${
-          highContrast
-            ? 'bg-slate-950 border-emerald-400 text-white'
-            : 'bg-white border-ink-900/15 text-ink-900 shadow-card'
-        }`}
-      >
-        <CardWaveOverlay color="rgba(234, 230, 255, 0.55)" />
-        <div className="shrink-0 flex flex-col items-center relative z-10">
-          <AartiDidiAvatar state="speaking" size="medium" />
-        </div>
-
-        <div className="space-y-4 flex-1 relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-black text-xl sm:text-2xl text-cobalt-700">
-              Aarti Didi &bull; आरती दीदी (AI Mentor)
-            </span>
-            <div className="flex items-center gap-2">
-              <SpeechPlayer
-                text="नमस्ते जी! गलती करने से बिल्कुल मत डरिए। हम साथ मिलकर बहुत सरल अंग्रेजी सीखेंगे।"
-                label="दीदी से सुनें (Hindi)"
-                lang="hi-IN"
-                femaleVoice={true}
-                className="!py-1.5 !px-3.5 !text-xs !min-h-[42px]"
-              />
-              <SpeechPlayer
-                text="Namaste ji! Arrey, do not worry about making mistakes at all. We will learn simple, everyday Indian English together, step by step, na?"
-                label="English Voice"
-                lang="en-IN"
-                femaleVoice={true}
-                className="!py-1.5 !px-3.5 !text-xs !min-h-[42px] !bg-cobalt-500 hover:!bg-cobalt-600"
-              />
+                <div className="flex flex-col items-center gap-2 shrink-0">
+                  <WhatsAppVoiceButton
+                    lang="en-IN"
+                    size="large"
+                    label="अभी बोलें (Tap & Speak)"
+                    onSpeechRecognized={handleHeroVoice}
+                  />
+                  <Link
+                    href="/voice"
+                    className="text-xs font-black text-cobalt-600 hover:underline flex items-center gap-1"
+                  >
+                    <span>Open Full Voice Classroom</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-          <p className="text-base sm:text-lg font-bold opacity-85 leading-relaxed">
-            &ldquo;नमस्ते जी! अगर आपको बिल्कुल शुरुआत (Level 0) से सीखना है — जैसे <em>I am, She is, They are</em> या वाक्य कैसे बनाते हैं — तो सीधे मेरी कक्षा में आएं। कोई परीक्षा नहीं, कोई तनाव नहीं!&rdquo;
-          </p>
-          <div className="pt-1">
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 2. TODAY'S RECO (Pinned Sticky Note / Polaroid Card)              */}
+      {/* ================================================================= */}
+      <section className="relative">
+        <div
+          className={`relative p-6 sm:p-8 rounded-[32px] border-[3px] flex flex-col md:flex-row items-center justify-between gap-6 ${
+            highContrast
+              ? 'bg-slate-900 border-amber-400 text-white'
+              : 'bg-sunshine-100 border-ink-900 text-ink-900 shadow-tactile-lg'
+          }`}
+        >
+          {/* Masking Tape Corners & Red Pushpin (Screenshots 1 & 4) */}
+          <MaskingTape className="absolute -top-3 left-10 -rotate-6 hidden sm:block" />
+          <Pushpin color="red" className="absolute -top-3 right-10" />
+
+          <div className="flex items-center gap-5">
+            <div className="hidden sm:flex w-20 h-20 rounded-2xl bg-white border-2 border-ink-900 p-2 items-center justify-center shadow-sm -rotate-2 shrink-0">
+              <StudyBuddyDoodle className="w-16 h-16" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coral-500 text-white text-xs font-black">
+                <span>📌 TODAY&apos;S RECO &bull; आज की सिफारिश</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black">
+                Build 3 Simple Sentences with &ldquo;is / am / are&rdquo;
+              </h2>
+              <p className="text-sm sm:text-base font-bold opacity-80 max-w-2xl">
+                आरती दीदी की सलाह: आज केवल 5 मिनट में <strong>Subject + Verb + Object</strong> के 3 छोटे वाक्य बोलकर पक्के करें।
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <SpeechPlayer
+              text="Today's recommendation: Let us practice building three simple English sentences using is, am, and are!"
+              label="सुनें • Listen"
+              lang="en-IN"
+              className="!bg-white !text-ink-900 !border-ink-900 hover:!bg-cream-100"
+            />
             <Link
               href="/classroom"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink-900 text-white hover:bg-cobalt-600 font-black text-sm shadow-tactile transition-all"
+              className="px-7 py-4 rounded-full bg-ink-900 text-sunshine-300 hover:bg-cobalt-600 hover:text-white font-black text-base border-2 border-ink-900 shadow-tactile flex items-center gap-2 transition-all"
             >
-              <span>कक्षा में प्रवेश करें (Enter Classroom)</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Start Today&apos;s Reco</span>
+              <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 5 Real-Life Scenarios Section (Color-blocked Template 2 & 4 Cards) */}
-      <section className="space-y-7">
+      {/* ================================================================= */}
+      {/* 3. LEARNING PROGRESS (Open 3-Ring School Binder - Screenshots 4&5) */}
+      {/* ================================================================= */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase bg-lavender-100 text-cobalt-700 border border-lavender-300">
+              📓 Learning Progress &bull; मेरी प्रगति पुस्तिका
+            </span>
+            <h2 className="text-3xl font-black mt-1.5">Your Classroom Notebook</h2>
+          </div>
+          <Link
+            href="/dashboard"
+            className="px-5 py-2.5 rounded-full bg-cobalt-500 text-white font-black text-sm border-2 border-ink-900 shadow-tactile hover:bg-cobalt-600 flex items-center gap-1.5"
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            <span>Open Full Progress Binder</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {/* Open 2-Page Binder Container */}
+        <div
+          className={`rounded-[34px] border-[3px] p-4 sm:p-6 ${
+            highContrast
+              ? 'bg-slate-900 border-amber-400'
+              : 'bg-cobalt-500 border-ink-900 shadow-tactile-lg'
+          }`}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-11 gap-4 lg:gap-0 items-stretch">
+            {/* Left Binder Page: Learner Polaroid & Pinned Stat Cards */}
+            <div className="lg:col-span-5 bg-notebook-paper text-ink-900 rounded-[24px] border-2 border-ink-900 p-6 flex flex-col justify-between space-y-5 relative">
+              <div className="flex items-start justify-between gap-4">
+                <div className="relative bg-white p-3 rounded-xl border-2 border-ink-900 shadow-polaroid -rotate-2">
+                  <MaskingTape className="absolute -top-3 left-1/2 -translate-x-1/2 w-12 h-4" />
+                  <div className="w-20 h-20 rounded-lg bg-lavender-100 flex items-center justify-center text-3xl font-black text-cobalt-700">
+                    {userName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="text-center text-xs font-black mt-1.5 truncate max-w-[84px]">
+                    {userName}
+                  </div>
+                </div>
+
+                <div className="flex-1 space-y-2">
+                  <span className="inline-block px-3 py-0.5 rounded-full bg-sunshine-300 border border-ink-900 text-xs font-black">
+                    LEVEL {level} LEARNER
+                  </span>
+                  <h3 className="text-xl font-black leading-tight">
+                    आप बहुत अच्छा सीख रही हैं! 🌟
+                  </h3>
+                  <p className="text-xs font-bold opacity-70">
+                    Keep speaking 15 mins daily with Aarti Didi.
+                  </p>
+                </div>
+              </div>
+
+              {/* 3 Taped Mini Stat Badges (Screenshot 4 bottom-left) */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="p-3 rounded-2xl bg-sunshine-100 border-2 border-ink-900 text-center">
+                  <Flame className="w-5 h-5 text-coral-500 mx-auto mb-0.5 fill-current" />
+                  <div className="text-lg font-black">{streakCount}d</div>
+                  <div className="text-[10px] font-black uppercase opacity-70">Streak</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-lavender-100 border-2 border-ink-900 text-center">
+                  <Award className="w-5 h-5 text-cobalt-600 mx-auto mb-0.5" />
+                  <div className="text-lg font-black">{totalPoints}</div>
+                  <div className="text-[10px] font-black uppercase opacity-70">Points</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-emerald-100 border-2 border-ink-900 text-center">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 mx-auto mb-0.5" />
+                  <div className="text-lg font-black">{todayMinutes}m</div>
+                  <div className="text-[10px] font-black uppercase opacity-70">Today</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Center Metal Binder Rings (Screenshots 4 & 5) */}
+            <div className="lg:col-span-1 flex items-center justify-center">
+              <BinderRings count={4} />
+            </div>
+
+            {/* Right Binder Page: Weekly Attendance Grid + Quick Links */}
+            <div className="lg:col-span-5 bg-notebook-paper text-ink-900 rounded-[24px] border-2 border-ink-900 p-6 flex flex-col justify-between space-y-5 relative">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-cobalt-600" />
+                  <h3 className="text-lg font-black">Weekly Classroom Attendance</h3>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                  On Track
+                </span>
+              </div>
+
+              <div className="grid grid-cols-7 gap-2 items-end py-2">
+                {weekDots.map((d, i) => (
+                  <div key={i} className="flex flex-col items-center gap-1.5">
+                    <div className="flex flex-col-reverse gap-1">
+                      {[1, 2, 3, 4, 5].map((lv) => (
+                        <div
+                          key={lv}
+                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border ${
+                            lv <= d.filled
+                              ? d.today
+                                ? 'bg-sunshine-400 border-ink-900'
+                                : 'bg-cobalt-500 border-cobalt-600'
+                              : 'bg-stripe-lavender border-lavender-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className={`text-xs font-black ${d.today ? 'text-coral-600' : 'opacity-65'}`}>
+                      {d.day}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-2 border-t-2 border-ink-900/10">
+                <Link
+                  href="/dashboard"
+                  className="py-2.5 px-3 rounded-full bg-ink-900 text-white font-black text-xs text-center hover:bg-cobalt-600 transition-colors"
+                >
+                  Full Progress →
+                </Link>
+                <Link
+                  href="/vocabulary"
+                  className="py-2.5 px-3 rounded-full bg-sunshine-300 text-ink-900 border-2 border-ink-900 font-black text-xs text-center hover:bg-sunshine-400 transition-colors"
+                >
+                  Word Notebook 📖
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 4. EVERYDAY CONVERSATION SCENARIOS (Corkboard + Pushpins - Img 1) */}
+      {/* ================================================================= */}
+      <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-coral-100 text-coral-600 border border-coral-300">
-              5 Practical Situations &bull; 5 व्यावहारिक परिस्थितियाँ
+              Explore Everyday Scenarios &bull; रोज़मर्रा की बातचीत
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black mt-2">Daily Life Speaking Practice</h2>
-            <p className="text-lg opacity-75 font-semibold">
-              अपनी पसंद का कोई भी विषय चुनें और सीधे आवाज से बात करना शुरू करें:
+            <h2 className="text-3xl sm:text-4xl font-black mt-1.5">
+              Classroom Bulletin Corkboard
+            </h2>
+            <p className="text-base sm:text-lg opacity-75 font-semibold">
+              पिन किए हुए किसी भी विषय को चुनें और अभी बोलकर अभ्यास शुरू करें:
             </p>
           </div>
 
           <Link
             href="/scenarios"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border-2 border-ink-900/15 font-black text-cobalt-600 hover:bg-lavender-100 text-base whitespace-nowrap shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border-2 border-ink-900 font-black text-ink-900 hover:bg-sunshine-200 text-sm whitespace-nowrap shadow-tactile"
           >
-            <span>View All 5 Scenarios</span>
-            <ArrowRight className="w-5 h-5" />
+            <span>Explore All Scenarios</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {scenarios.map((sc) => {
-            const Icon = sc.icon;
-            return (
-              <Link
-                key={sc.slug}
-                href={`/scenarios/${sc.slug}`}
-                className={`relative overflow-hidden p-6 rounded-[28px] border-2 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-tactile-lg ${
-                  highContrast
-                    ? 'bg-black border-slate-700 text-white hover:border-emerald-400'
-                    : `${sc.cardBg} text-ink-900 shadow-card`
-                }`}
-              >
-                {!highContrast && <CardWaveOverlay color={sc.waveColor} />}
-                <div className="space-y-4 relative z-10">
-                  <div className="flex items-center justify-between">
-                    <div
-                      className={`w-13 h-13 p-3 rounded-2xl flex items-center justify-center shadow-sm ${
-                        highContrast ? 'bg-amber-400 text-black' : sc.iconBg
-                      }`}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className={`text-xs font-black px-3.5 py-1 rounded-full border border-ink-900/10 ${highContrast ? 'bg-slate-800 text-white' : sc.tagBg}`}>
-                      {sc.tag}
-                    </span>
-                  </div>
+        {/* Framed Wooden Corkboard (Inspired by Screenshot 1) */}
+        <div
+          className={`p-5 sm:p-8 rounded-[34px] border-[8px] shadow-tactile-lg ${
+            highContrast
+              ? 'bg-slate-950 border-amber-400'
+              : 'bg-corkboard border-wood-200 ring-4 ring-ink-900'
+          }`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {scenarios.map((sc) => {
+              const Icon = sc.icon;
+              return (
+                <Link
+                  key={sc.slug}
+                  href={`/scenarios/${sc.slug}`}
+                  className={`relative p-5 pt-7 rounded-2xl border-[3px] flex flex-col justify-between transition-all duration-200 hover:rotate-0 hover:-translate-y-1.5 ${
+                    sc.tilt
+                  } ${
+                    highContrast
+                      ? 'bg-slate-900 border-white text-white'
+                      : `${sc.cardBg} text-ink-900 shadow-polaroid`
+                  }`}
+                >
+                  {/* Colored Pushpin at top center */}
+                  <Pushpin color={sc.pinColor} className="absolute -top-3.5 left-1/2 -translate-x-1/2" />
 
-                  <div>
-                    <h3 className="text-xl font-black leading-snug">{sc.title}</h3>
-                    <p className="text-base font-extrabold opacity-80 mt-0.5">
-                      {sc.titleHindi}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center border-2 border-ink-900 ${sc.iconBg}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-black px-3 py-1 rounded-full bg-white border border-ink-900/20">
+                        {sc.tag}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-lg font-black leading-snug">{sc.title}</h3>
+                      <p className="text-sm font-extrabold text-chalkboard-800 mt-0.5">{sc.titleHindi}</p>
+                    </div>
+
+                    <p className="text-xs sm:text-sm opacity-80 font-semibold leading-relaxed">
+                      {sc.desc}
                     </p>
                   </div>
 
-                  <p className="text-sm opacity-80 font-semibold leading-relaxed">
-                    {sc.desc}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-5 border-t-2 border-ink-900/10 flex items-center justify-between font-black text-sm relative z-10">
-                  <span>Start Practice &bull; बोलें</span>
-                  <span className="w-8 h-8 rounded-full bg-white text-ink-900 flex items-center justify-center shadow-sm">
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4-Tier Curated Learning Path (Template 2 Dark & Pastel Course Cards) */}
-      <section className="space-y-7">
-        <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <span className="text-xs font-black uppercase tracking-wider px-4 py-1.5 rounded-full bg-sunshine-300 text-ink-900 border border-ink-900/15">
-            Curated Progression &bull; स्तरवार शिक्षण
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black">
-            Organized from Absolute Scratch to Advanced
-          </h2>
-          <p className="text-base sm:text-lg opacity-75 font-semibold">
-            बुनियादी व्याकरण (Level 0) से लेकर रोजमर्रा की बातचीत, ओरल टेस्ट और धाराप्रवाह अंग्रेजी तक
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Tier 0 - Dark Ink Card (Template 2 dark course card) */}
-          <div
-            className={`relative overflow-hidden p-6 rounded-[28px] border-2 flex flex-col justify-between transition-all hover:-translate-y-1 ${
-              highContrast
-                ? 'bg-slate-900 border-cyan-400 text-white'
-                : 'bg-ink-900 text-white border-ink-900 shadow-tactile-lg'
-            }`}
-          >
-            <CardWaveOverlay color="rgba(255,255,255,0.07)" />
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-tealbrand-500 text-white">
-                🌱 Level 0 &bull; बुनियाद
-              </div>
-              <h3 className="text-2xl font-black">Sentence Building</h3>
-              <p className="text-sm text-white/80 font-medium">
-                आरती दीदी के साथ शुरू करें: <em>Subject + Verb + Object</em> जोड़ना, सहायक क्रियाएं <em>is/am/are/was/were</em>।
-              </p>
-              <ul className="space-y-1.5 text-xs text-white/90 font-bold pt-2">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sunshine-400" />
-                  <span>Interactive SVO Sentence Builder</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sunshine-400" />
-                  <span>is / am / are &amp; was / were Drills</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sunshine-400" />
-                  <span>Aarti Didi Voice Repeat</span>
-                </li>
-              </ul>
-            </div>
-            <Link
-              href="/classroom"
-              className="mt-6 py-3 px-4 rounded-full bg-sunshine-400 text-ink-900 font-black text-sm flex items-center justify-center gap-2 hover:bg-sunshine-300 transition-colors relative z-10"
-            >
-              <span>दीदी की कक्षा • Level 0</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+                  <div className="pt-3 mt-4 border-t-2 border-ink-900/10 flex items-center justify-between font-black text-xs sm:text-sm">
+                    <span className="flex items-center gap-1">
+                      <Volume2 className="w-4 h-4 text-coral-600" />
+                      <span>Start Speaking &bull; बोलें</span>
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-ink-900 text-sunshine-300 flex items-center justify-center">
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-
-          {/* Tier 1 - Lavender Card (Template 2 periwinkle card) */}
-          <div
-            className={`relative overflow-hidden p-6 rounded-[28px] border-2 flex flex-col justify-between transition-all hover:-translate-y-1 ${
-              highContrast
-                ? 'bg-slate-900 border-emerald-400 text-white'
-                : 'bg-lavender-100 text-ink-900 border-lavender-300 shadow-card'
-            }`}
-          >
-            <CardWaveOverlay color="rgba(67, 97, 238, 0.1)" />
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-cobalt-500 text-white">
-                🟢 Level 1 &bull; शुरुआती
-              </div>
-              <h3 className="text-2xl font-black">Daily Essentials</h3>
-              <p className="text-sm opacity-80 font-semibold">
-                सब्जी मंडी, परिवार से आसान बातचीत, is/am/are और बुनियादी वाक्य बोलने का विश्वास।
-              </p>
-              <ul className="space-y-1.5 text-xs font-bold pt-2">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-cobalt-600" />
-                  <span>Sabzi Mandi &amp; Family Chat</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-cobalt-600" />
-                  <span>Basic Repeat &amp; Oral Drills</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-cobalt-600" />
-                  <span>Foundational Idioms &amp; Vocab</span>
-                </li>
-              </ul>
-            </div>
-            <Link
-              href="/scenarios"
-              className="mt-6 py-3 px-4 rounded-full bg-cobalt-500 text-white font-black text-sm flex items-center justify-center gap-2 hover:bg-cobalt-600 transition-colors relative z-10"
-            >
-              <span>Explore Beginner</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {/* Tier 2 - Sunshine Card */}
-          <div
-            className={`relative overflow-hidden p-6 rounded-[28px] border-2 flex flex-col justify-between transition-all hover:-translate-y-1 ${
-              highContrast
-                ? 'bg-slate-900 border-amber-400 text-white'
-                : 'bg-sunshine-100 text-ink-900 border-sunshine-400 shadow-card'
-            }`}
-          >
-            <CardWaveOverlay color="rgba(247, 183, 51, 0.22)" />
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-sunshine-400 text-ink-900">
-                🟡 Level 2 &bull; मध्यम
-              </div>
-              <h3 className="text-2xl font-black">Social &amp; Clinic</h3>
-              <p className="text-sm opacity-80 font-semibold">
-                डॉक्टर क्लिनिक, शिष्टाचार संदेश, Could you please, और प्रीपोजिशन (in/on/at)।
-              </p>
-              <ul className="space-y-1.5 text-xs font-bold pt-2">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Doctor Visit &amp; WhatsApp Chat</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Polite Requests &amp; Prepositions</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Everyday Situational Phrases</span>
-                </li>
-              </ul>
-            </div>
-            <Link
-              href="/translate-coach"
-              className="mt-6 py-3 px-4 rounded-full bg-ink-900 text-white font-black text-sm flex items-center justify-center gap-2 hover:bg-coral-500 transition-colors relative z-10"
-            >
-              <span>Practice Intermediate</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {/* Tier 3 - Blush/Coral Card */}
-          <div
-            className={`relative overflow-hidden p-6 rounded-[28px] border-2 flex flex-col justify-between transition-all hover:-translate-y-1 ${
-              highContrast
-                ? 'bg-slate-900 border-rose-400 text-white'
-                : 'bg-blush-100 text-ink-900 border-coral-300 shadow-card'
-            }`}
-          >
-            <CardWaveOverlay color="rgba(255, 107, 87, 0.14)" />
-            <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-coral-500 text-white">
-                🔴 Level 3 &bull; उन्नत
-              </div>
-              <h3 className="text-2xl font-black">Real Confidence</h3>
-              <p className="text-sm opacity-80 font-semibold">
-                हवाई अड्डा, कैफे कस्टमाइज़ेशन, स्कूल PTM, जटिल काल (Tenses), और धाराप्रवाह बातचीत।
-              </p>
-              <ul className="space-y-1.5 text-xs font-bold pt-2">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Airport &amp; Cafe Customization</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Nuanced Idioms &amp; Fluency</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-coral-600" />
-                  <span>Tense Mastery (do/does/did)</span>
-                </li>
-              </ul>
-            </div>
-            <Link
-              href="/learn"
-              className="mt-6 py-3 px-4 rounded-full bg-coral-500 text-white font-black text-sm flex items-center justify-center gap-2 hover:bg-coral-600 transition-colors relative z-10"
-            >
-              <span>Master Advanced</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Highlights Grid with Playful Illustration Badges */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div
-          className={`p-6 rounded-[28px] border-2 ${
-            highContrast ? 'bg-slate-900 border-white text-white' : 'bg-white border-ink-900/10 shadow-card'
-          }`}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-tealbrand-100 text-tealbrand-700 flex items-center justify-center mb-4">
-            <Mic className="w-6 h-6" />
-          </div>
-          <h3 className="text-xl font-black mb-2">WhatsApp Voice Note Interface</h3>
-          <p className="text-base opacity-75 font-semibold">
-            बड़ा माइक बटन दबाकर बोलें। रियल-टाइम ऑडियो वेवफ़ॉर्म से अपनी आवाज देखें।
-          </p>
-        </div>
-
-        <div
-          className={`p-6 rounded-[28px] border-2 ${
-            highContrast ? 'bg-slate-900 border-white text-white' : 'bg-white border-ink-900/10 shadow-card'
-          }`}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-lavender-100 text-cobalt-600 flex items-center justify-center mb-4">
-            <Languages className="w-6 h-6" />
-          </div>
-          <h3 className="text-xl font-black mb-2">Hinglish Code-Switching</h3>
-          <p className="text-base opacity-75 font-semibold">
-            &ldquo;Bhaiya tamatar fresh hai?&rdquo; जैसे वाक्य भी समझता है और अंग्रेजी में बोलना सिखाता है।
-          </p>
-        </div>
-
-        <div
-          className={`p-6 rounded-[28px] border-2 ${
-            highContrast ? 'bg-slate-900 border-white text-white' : 'bg-white border-ink-900/10 shadow-card'
-          }`}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-sunshine-200 text-ink-900 flex items-center justify-center mb-4">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <h3 className="text-xl font-black mb-2">Senior &amp; Adult Friendly</h3>
-          <p className="text-base opacity-75 font-semibold">
-            18px+ बड़े अक्षर, हाई-कंट्रास्ट मोड, 0.75x धीमी गति का ऑडियो और सहज टच बटन।
-          </p>
-        </div>
-      </section>
-
-      {/* Demo Credentials Section (Template 3 Celebration Blush + Sunshine Style) */}
-      <section
-        className={`border-2 rounded-[32px] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 ${
-          highContrast
-            ? 'bg-slate-900 border-amber-400 text-white'
-            : 'bg-blush-100 border-coral-300 shadow-card'
-        }`}
-      >
-        <div className="flex items-center gap-4">
-          <CelebrationCrownBadge className="w-16 h-16 shrink-0 hidden sm:block" />
-          <div className="space-y-1">
-            <h4 className="text-xl font-black">Demo Family Learner Account</h4>
-            <p className="text-base opacity-85 font-semibold">
-              Sign in as <strong>Shanti Devi</strong> (<code className="font-mono text-sm bg-white px-2.5 py-0.5 rounded-full border border-ink-900/15">shanti.devi@boloenglish.com</code>) with password <code className="font-mono text-sm bg-white px-2.5 py-0.5 rounded-full border border-ink-900/15">BoloPass123!</code>
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <StudyBuddyDoodle className="w-14 h-14 hidden md:block" />
-          <Link
-            href="/login"
-            className="px-7 py-3.5 rounded-full bg-sunshine-400 text-ink-900 hover:bg-sunshine-300 font-black text-base min-h-[52px] flex items-center shadow-tactile border-2 border-ink-900"
-          >
-            Sign In with 1-Click →
-          </Link>
         </div>
       </section>
     </div>

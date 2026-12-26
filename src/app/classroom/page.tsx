@@ -17,6 +17,8 @@ import AartiDidiAvatar, { AvatarState } from '@/components/AartiDidiAvatar';
 import SentenceBuilderWidget from '@/components/SentenceBuilderWidget';
 import WhatsAppVoiceButton from '@/components/WhatsAppVoiceButton';
 import SpeechPlayer from '@/components/SpeechPlayer';
+import SectionSubNav from '@/components/SectionSubNav';
+import { ClassroomDeskBanner } from '@/components/PlayfulIllustrations';
 import { useAccessibility } from '@/components/ui/AccessibilityProvider';
 import {
   SVO_CHALLENGES,
@@ -226,18 +228,21 @@ export default function ClassroomPage() {
   };
 
   return (
-    <div className="space-y-7 py-2 max-w-5xl mx-auto">
+    <div className="space-y-6 py-2 max-w-5xl mx-auto">
+      {/* Section Sub-Navigation: Classroom + 22 Golden Rules + Rules Index + Idioms Hub */}
+      <SectionSubNav section="learn" />
+
       {/* Top Go Back & Step Indicator Pills */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <Link
-          href="/dashboard"
-          className="min-h-[52px] px-5 py-2.5 rounded-full bg-white border-2 border-ink-900/15 text-ink-900 font-black text-sm sm:text-base flex items-center gap-2 shadow-sm hover:bg-sunshine-100 transition-all shrink-0"
+          href="/"
+          className="min-h-[48px] px-5 py-2 rounded-full bg-white border-2 border-ink-900 text-ink-900 font-black text-sm flex items-center gap-2 shadow-sm hover:bg-sunshine-100 transition-all shrink-0"
         >
           <ChevronLeft className="w-5 h-5 text-cobalt-600" />
-          <span>वापस जाएँ &bull; Go Back</span>
+          <span>होम पर वापस &bull; Home</span>
         </Link>
 
-        <div className="px-5 py-3 rounded-full bg-ink-900 text-white font-mono text-xs sm:text-sm font-black flex items-center gap-2.5 shadow-tactile">
+        <div className="px-5 py-2.5 rounded-full bg-ink-900 text-white font-mono text-xs sm:text-sm font-black flex items-center gap-2.5 shadow-tactile">
           <span className="w-2.5 h-2.5 rounded-full bg-sunshine-400 animate-ping" />
           <span>
             {activeTab === 'svo' && 'Step 1 of 3 • चरण 1: वाक्य निर्माण (SVO)'}
@@ -247,97 +252,98 @@ export default function ClassroomPage() {
         </div>
       </div>
 
-      {/* Vibrant Classroom Header */}
-      <div
-        className={`p-6 sm:p-8 rounded-[32px] border-2 transition-all ${
-          highContrast
-            ? 'bg-slate-900 border-cyan-400 text-white'
-            : 'bg-tealbrand-500 text-white border-ink-900/15 shadow-tactile-lg'
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black bg-sunshine-400 text-ink-900 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Level 0: Foundations &bull; बुनियादी स्तर</span>
+      {/* Actual Classroom Chalkboard Header */}
+      <div className="rounded-[36px] border-[3px] border-ink-900 overflow-hidden shadow-tactile-lg">
+        <div
+          className={`p-6 sm:p-8 transition-all ${
+            highContrast ? 'bg-slate-900 text-white' : 'bg-chalkboard-wall text-white'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black bg-sunshine-400 text-ink-900 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Level 0: Classroom Foundations &bull; बुनियादी स्तर</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+                Aarti Didi&apos;s Classroom &bull; आरती दीदी की कक्षा
+              </h1>
+              <p className="text-base sm:text-lg text-white/90 font-semibold max-w-2xl">
+                शुरुआती व्याकरण: <strong>is / am / are</strong>, <strong>was / were</strong>, और{' '}
+                <strong>Subject + Verb + Object</strong> वाक्य निर्माण।
+              </p>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Aarti Didi&apos;s English Classroom &bull; आरती दीदी की कक्षा
-            </h1>
-            <p className="text-base sm:text-lg text-white/90 font-semibold max-w-2xl">
-              शुरुआती व्याकरण: <strong>is / am / are</strong>, <strong>was / were</strong>, और{' '}
-              <strong>Subject + Verb + Object</strong> वाक्य निर्माण।
-            </p>
+
+            <div className="flex items-center gap-3 bg-white text-ink-900 p-4 rounded-[24px] border-2 border-ink-900 shrink-0 shadow-tactile">
+              <div className="w-12 h-12 rounded-2xl bg-sunshine-400 text-ink-900 flex items-center justify-center font-black text-xl">
+                <Award className="w-7 h-7" />
+              </div>
+              <div>
+                <div className="text-2xl font-black">+{sessionPoints} Pts</div>
+                <div className="text-xs font-black uppercase tracking-wider opacity-60">Classroom Points</div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 bg-white text-ink-900 p-4 rounded-[24px] border-2 border-ink-900/15 shrink-0 shadow-tactile">
-            <div className="w-12 h-12 rounded-2xl bg-sunshine-400 text-ink-900 flex items-center justify-center font-black text-xl">
-              <Award className="w-7 h-7" />
-            </div>
-            <div>
-              <div className="text-2xl font-black">+{sessionPoints} Pts</div>
-              <div className="text-xs font-black uppercase tracking-wider opacity-60">Classroom Points</div>
-            </div>
+          {/* Chalkboard Activity Tabs */}
+          <div className="mt-6 pt-5 border-t border-dashed border-white/25 flex flex-wrap gap-3">
+            <button
+              onClick={() => {
+                setActiveTab('svo');
+                setAvatarState('idle');
+                setAvatarHindiMessage(AARTI_DIDI_AVATAR_MESSAGES.svoEncouragement.hindi);
+                setAvatarEnglishMessage(AARTI_DIDI_AVATAR_MESSAGES.svoEncouragement.english);
+              }}
+              className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
+                activeTab === 'svo'
+                  ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
+                  : 'bg-white/15 text-white border-white/25 hover:bg-white/25'
+              }`}
+            >
+              <span>🧩</span>
+              <span>1. वाक्य निर्माण (SVO Builder)</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('auxiliary');
+                setAvatarState('explaining');
+                setAvatarHindiMessage('यहाँ सीखिए कब "is", "am", "are" या "was", "were" लगाना है!');
+                setAvatarEnglishMessage('Learn when to pick is, am, are or was, were!');
+              }}
+              className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
+                activeTab === 'auxiliary'
+                  ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
+                  : 'bg-white/15 text-white border-white/25 hover:bg-white/25'
+              }`}
+            >
+              <span>⚡</span>
+              <span>2. सहायक क्रियाएँ (is / am / are)</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('voice');
+                setAvatarState('listening');
+                setAvatarHindiMessage('अब माइक दबाकर इस वाक्य को अपनी आवाज में दोहराएँ!');
+                setAvatarEnglishMessage('Now tap the microphone and speak this sentence aloud!');
+              }}
+              className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
+                activeTab === 'voice'
+                  ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
+                  : 'bg-white/15 text-white border-white/25 hover:bg-white/25'
+              }`}
+            >
+              <span>🎙️</span>
+              <span>3. आवाज से बोलें (Voice Repeat)</span>
+            </button>
           </div>
         </div>
-
-        {/* Colorful Tab Switcher */}
-        <div className="mt-6 pt-5 border-t border-white/25 flex flex-wrap gap-3">
-          <button
-            onClick={() => {
-              setActiveTab('svo');
-              setAvatarState('idle');
-              setAvatarHindiMessage(AARTI_DIDI_AVATAR_MESSAGES.svoEncouragement.hindi);
-              setAvatarEnglishMessage(AARTI_DIDI_AVATAR_MESSAGES.svoEncouragement.english);
-            }}
-            className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
-              activeTab === 'svo'
-                ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
-                : 'bg-white/20 text-white border-white/30 hover:bg-white/30'
-            }`}
-          >
-            <span>🧩</span>
-            <span>1. वाक्य निर्माण (SVO Builder)</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab('auxiliary');
-              setAvatarState('explaining');
-              setAvatarHindiMessage('यहाँ सीखिए कब "is", "am", "are" या "was", "were" लगाना है!');
-              setAvatarEnglishMessage('Learn when to pick is, am, are or was, were!');
-            }}
-            className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
-              activeTab === 'auxiliary'
-                ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
-                : 'bg-white/20 text-white border-white/30 hover:bg-white/30'
-            }`}
-          >
-            <span>⚡</span>
-            <span>2. सहायक क्रियाएँ (is / am / are)</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab('voice');
-              setAvatarState('listening');
-              setAvatarHindiMessage('अब माइक दबाकर इस वाक्य को अपनी आवाज में दोहराएँ!');
-              setAvatarEnglishMessage('Now tap the microphone and speak this sentence aloud!');
-            }}
-            className={`px-5 py-3 rounded-full font-black text-sm sm:text-base flex items-center gap-2 transition-all border-2 ${
-              activeTab === 'voice'
-                ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile'
-                : 'bg-white/20 text-white border-white/30 hover:bg-white/30'
-            }`}
-          >
-            <span>🎙️</span>
-            <span>3. आवाज से बोलें (Voice Repeat)</span>
-          </button>
-        </div>
+        <ClassroomDeskBanner />
       </div>
 
-      {/* Golden Rules Spotlight Bar */}
-      <div className="bg-gradient-to-r from-coral-500 to-sunshine-500 text-white p-5 rounded-[28px] shadow-card border-2 border-ink-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Golden Rules Spotlight Bar (Nested under Continue Learning) */}
+      <div className="bg-gradient-to-r from-coral-500 to-sunshine-500 text-white p-5 rounded-[28px] shadow-card border-2 border-ink-900 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center font-black text-2xl shrink-0">
             📖
@@ -375,7 +381,7 @@ export default function ClassroomPage() {
       {activeTab === 'svo' && (
         <div className="space-y-6">
           <div className="flex items-center justify-between px-2">
-            <span className="px-4 py-1.5 rounded-full bg-white border-2 border-ink-900/10 text-sm font-black">
+            <span className="px-4 py-1.5 rounded-full bg-white border-2 border-ink-900/15 text-sm font-black">
               वाक्य {svoIdx + 1} / {SVO_CHALLENGES.length}
             </span>
             <div className="flex items-center gap-2">
@@ -387,14 +393,14 @@ export default function ClassroomPage() {
                   setIsAutoAdvancing(false);
                   setAvatarState('idle');
                 }}
-                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900/15 hover:bg-sunshine-100 flex items-center justify-center"
+                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900 hover:bg-sunshine-100 flex items-center justify-center"
                 aria-label="Previous Sentence"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={goToNextSVO}
-                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900/15 hover:bg-sunshine-100 flex items-center justify-center"
+                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900 hover:bg-sunshine-100 flex items-center justify-center"
                 aria-label="Next Sentence"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -432,7 +438,7 @@ export default function ClassroomPage() {
             className={`p-6 rounded-[28px] border-2 space-y-3 ${
               highContrast
                 ? 'bg-slate-900 border-cyan-400 text-white'
-                : 'bg-lavender-100 border-lavender-300 text-ink-900'
+                : 'bg-notebook-paper border-ink-900 text-ink-900'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -452,11 +458,11 @@ export default function ClassroomPage() {
         </div>
       )}
 
-      {/* TAB 2: AUXILIARY VERBS (Template 1 Quiz Card Feel!) */}
+      {/* TAB 2: AUXILIARY VERBS */}
       {activeTab === 'auxiliary' && (
         <div className="space-y-6">
           <div className="flex items-center justify-between px-2">
-            <span className="px-4 py-1.5 rounded-full bg-white border-2 border-ink-900/10 text-sm font-black">
+            <span className="px-4 py-1.5 rounded-full bg-white border-2 border-ink-900/15 text-sm font-black">
               अभ्यास {auxIdx + 1} / {AUXILIARY_DRILLS.length}
             </span>
             <div className="flex items-center gap-2">
@@ -471,13 +477,13 @@ export default function ClassroomPage() {
                   setIsAutoAdvancing(false);
                   setAvatarState('idle');
                 }}
-                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900/15 hover:bg-sunshine-100 flex items-center justify-center"
+                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900 hover:bg-sunshine-100 flex items-center justify-center"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={goToNextAux}
-                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900/15 hover:bg-sunshine-100 flex items-center justify-center"
+                className="!min-h-[46px] !min-w-[46px] p-2.5 rounded-full bg-white border-2 border-ink-900 hover:bg-sunshine-100 flex items-center justify-center"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -485,23 +491,19 @@ export default function ClassroomPage() {
           </div>
 
           <div
-            className={`p-6 sm:p-8 rounded-[32px] border-2 space-y-6 ${
+            className={`p-6 sm:p-8 rounded-[32px] border-[3px] space-y-6 ${
               highContrast
                 ? 'bg-slate-950 border-cyan-400 text-white'
-                : 'bg-gradient-to-b from-white via-sunshine-50/60 to-white border-ink-900/15 shadow-card'
+                : 'bg-notebook-paper border-ink-900 shadow-card'
             }`}
           >
             <div className="space-y-3 text-center">
-              <span className="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sunshine-300 text-ink-900">
+              <span className="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sunshine-300 text-ink-900 border border-ink-900">
                 Choose the correct auxiliary verb
               </span>
               <div className="flex flex-col items-center justify-center gap-3">
-                <h3 className="text-2xl sm:text-4xl font-black">
-                  {currentAux.sentencePrompt}
-                </h3>
-                <p className="text-lg font-bold text-tealbrand-700">
-                  🇮🇳 {currentAux.sentenceHindi}
-                </p>
+                <h3 className="text-2xl sm:text-4xl font-black">{currentAux.sentencePrompt}</h3>
+                <p className="text-lg font-bold text-chalkboard-800">🇮🇳 {currentAux.sentenceHindi}</p>
                 <SpeechPlayer
                   text={currentAux.sentencePrompt.replace('___', currentAux.targetWord)}
                   lang="en-IN"
@@ -511,7 +513,7 @@ export default function ClassroomPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-[24px] bg-lavender-100 border-2 border-lavender-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-4 rounded-[24px] bg-lavender-100 border-2 border-ink-900 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-1 text-center sm:text-left">
                 <span className="text-xs font-black uppercase tracking-wider text-cobalt-700 flex items-center gap-1.5 justify-center sm:justify-start">
                   <Mic className="w-3.5 h-3.5" />
@@ -553,9 +555,7 @@ export default function ClassroomPage() {
                           ? opt.toLowerCase() === currentAux.targetWord.toLowerCase()
                             ? 'bg-sunshine-400 text-ink-900 border-ink-900 shadow-tactile ring-4 ring-sunshine-200'
                             : 'bg-coral-500 text-white border-ink-900 ring-4 ring-coral-200'
-                          : highContrast
-                          ? 'bg-slate-900 text-white border-slate-700'
-                          : 'bg-white text-ink-900 border-ink-900/15 hover:bg-sunshine-100 shadow-sm'
+                          : 'bg-white text-ink-900 border-ink-900 hover:bg-sunshine-100 shadow-sm'
                       }`}
                     >
                       {opt}
@@ -569,8 +569,8 @@ export default function ClassroomPage() {
               <div
                 className={`p-5 rounded-[24px] border-2 animate-fadeIn ${
                   auxFeedback.isCorrect
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                    : 'bg-blush-100 border-coral-400 text-ink-900'
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                    : 'bg-blush-100 border-coral-500 text-ink-900'
                 }`}
               >
                 <div className="flex items-center gap-2 font-black text-lg">
@@ -607,22 +607,22 @@ export default function ClassroomPage() {
       {activeTab === 'voice' && (
         <div className="space-y-6">
           <div
-            className={`p-6 sm:p-8 rounded-[32px] border-2 space-y-6 ${
+            className={`p-6 sm:p-8 rounded-[32px] border-[3px] space-y-6 ${
               highContrast
                 ? 'bg-slate-950 border-emerald-400 text-white'
-                : 'bg-white border-ink-900/15 shadow-card'
+                : 'bg-notebook-paper border-ink-900 shadow-card'
             }`}
           >
             <div className="space-y-2">
-              <span className="text-xs font-black uppercase tracking-wider text-tealbrand-700">
+              <span className="text-xs font-black uppercase tracking-wider text-chalkboard-800">
                 1. पहले दीदी को सुनें (Listen to Didi):
               </span>
-              <div className="p-5 rounded-[24px] bg-sunshine-100 border-2 border-sunshine-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-[24px] bg-sunshine-100 border-2 border-ink-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-ink-900">
                     &ldquo;{currentSVO.targetSentence}&rdquo;
                   </h3>
-                  <p className="text-base font-extrabold text-tealbrand-700 mt-1">
+                  <p className="text-base font-extrabold text-chalkboard-800 mt-1">
                     🇮🇳 {currentSVO.hindiSentence}
                   </p>
                   <p className="text-xs text-ink-900/65 font-mono font-bold mt-0.5">
@@ -651,11 +651,7 @@ export default function ClassroomPage() {
                 value={spokenAttempt}
                 onChange={(e) => setSpokenAttempt(e.target.value)}
                 placeholder="यहाँ दोहराकर बोलें या लिखें... (उदा. I eat fresh apples)"
-                className={`w-full p-4 rounded-2xl border-2 text-lg font-bold focus:outline-none focus:ring-4 ${
-                  highContrast
-                    ? 'bg-slate-950 border-white text-white focus:ring-emerald-400'
-                    : 'bg-cream-50 border-ink-900/15 focus:border-cobalt-500 focus:ring-cobalt-100'
-                }`}
+                className="w-full p-4 rounded-2xl border-2 border-ink-900 bg-white text-lg font-bold focus:outline-none focus:ring-4 focus:border-cobalt-500 focus:ring-cobalt-100"
               />
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -678,8 +674,6 @@ export default function ClassroomPage() {
                   className={`w-full sm:w-auto px-8 py-3.5 rounded-full font-black text-lg min-h-[56px] flex items-center justify-center gap-2 transition-all ${
                     isEvaluatingVoice || !spokenAttempt.trim()
                       ? 'opacity-40 cursor-not-allowed bg-cream-300 text-ink-900/50'
-                      : highContrast
-                      ? 'bg-amber-400 text-black hover:bg-amber-300'
                       : 'bg-ink-900 text-white hover:bg-cobalt-600 shadow-tactile'
                   }`}
                 >
@@ -693,15 +687,15 @@ export default function ClassroomPage() {
               <div
                 className={`p-6 rounded-[24px] border-2 space-y-4 animate-fadeIn ${
                   voiceEvaluation.isSuccess
-                    ? 'bg-emerald-50 border-emerald-400 text-ink-900'
-                    : 'bg-sunshine-50 border-sunshine-400 text-ink-900'
+                    ? 'bg-emerald-50 border-emerald-500 text-ink-900'
+                    : 'bg-sunshine-50 border-sunshine-500 text-ink-900'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg ${
-                        voiceEvaluation.accuracy >= 75 ? 'bg-tealbrand-500' : 'bg-coral-500'
+                        voiceEvaluation.accuracy >= 75 ? 'bg-chalkboard-800' : 'bg-coral-500'
                       }`}
                     >
                       {voiceEvaluation.accuracy}%
@@ -710,9 +704,7 @@ export default function ClassroomPage() {
                       <h4 className="text-lg font-black">
                         Clarity Score: {voiceEvaluation.accuracy}% Match
                       </h4>
-                      <p className="text-sm font-bold opacity-85">
-                        {voiceEvaluation.feedbackHindi}
-                      </p>
+                      <p className="text-sm font-bold opacity-85">{voiceEvaluation.feedbackHindi}</p>
                     </div>
                   </div>
 
@@ -749,16 +741,14 @@ export default function ClassroomPage() {
         className={`p-6 sm:p-8 rounded-[32px] border-2 flex flex-col sm:flex-row items-center justify-between gap-6 transition-all ${
           highContrast
             ? 'bg-slate-900 border-emerald-400 text-white'
-            : 'bg-cobalt-500 text-white border-ink-900/15 shadow-tactile-lg'
+            : 'bg-cobalt-500 text-white border-ink-900 shadow-tactile-lg'
         }`}
       >
         <div className="space-y-1 text-center sm:text-left">
           <span className="px-3.5 py-1 rounded-full text-xs font-black bg-white/20 uppercase tracking-wider">
             Next Milestone &bull; अगला कदम
           </span>
-          <h3 className="text-2xl font-black">
-            Ready for Everyday Conversations? (Level 1)
-          </h3>
+          <h3 className="text-2xl font-black">Ready for Everyday Conversations? (Level 1)</h3>
           <p className="text-base text-white/90 max-w-xl font-semibold">
             बुनियादी व्याकरण समझने के बाद अब सब्जी मंडी, डॉक्टर क्लिनिक और रिश्तेदारों के WhatsApp संदेशों में अभ्यास करें!
           </p>
@@ -768,7 +758,7 @@ export default function ClassroomPage() {
           href="/scenarios"
           className="px-7 py-4 rounded-full bg-sunshine-400 text-ink-900 hover:bg-sunshine-300 font-black text-base min-h-[54px] flex items-center gap-2 shadow-tactile border-2 border-ink-900 shrink-0"
         >
-          <span>Start Level 1 Conversations</span>
+          <span>Explore Scenarios</span>
           <ArrowRight className="w-5 h-5" />
         </Link>
       </div>
